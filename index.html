@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Смета плиточника</title>
+<meta name="claude:search" content="Калькулятор смет на плиточные работы. Мастер вводит размеры помещения, выбирает работы, а приложение считает площади, надбавки, итог и предоплату и готовит смету для клиента. Интерфейс для телефона в духе банковского приложения: белые карточки, тёмно-зелёная сводка, оранжевые кнопки. Tile work estimate calculator, price list, client quote.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9ebe6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Смета">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Manrope;src:url(fonts/manrope-cyrillic.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{--bg:#e9ebe6;--card:#fff;--ink:#10201a;--mute:#5c6a62;--line:#e3e7de;--fill:#f3f5f0;--deep:#0d2b1e;--green:#17683f;--lime:#b4ea62;--leaf:#e6f7cb;--orange:#ff6a24;--burn:#b63f05;--peach:#ffe8da;--red:#b3261e;
+--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--g:max(16px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--dots:radial-gradient(#ffffff24 1.1px,transparent 1.6px) 0 0/13px 13px;--sh:0 1px 2px #10201a0a,0 10px 24px -14px #10201a2e}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding:150px 0 170px}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:light;font:500 16px/1.45 Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,8.6vw,44px);line-height:1.08;font-weight:600;letter-spacing:-.045em}h1 span{display:block;color:#7d8a82}h2{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.025em}h3{font-size:16px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-weight:500;letter-spacing:-.05em}.big i{font-style:normal;opacity:.45;font-size:.8em}
+.mute{color:var(--mute)}.sm{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* кнопки и поля */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:10px 20px;border-radius:99px;font-weight:700;letter-spacing:-.01em;background:var(--leaf);color:var(--deep);text-align:center;transition:transform .12s}
+.btn:active,.ib:active,.q button:active i{transform:scale(.95)}
+.btn.go{background:var(--orange);color:#1d0f05}.btn.dk{background:var(--deep);color:#fff}.btn.no{background:#fbe6e3;color:var(--red)}.btn.ln{background:#fff;box-shadow:inset 0 0 0 1.5px #d5dbd0}
+.g2>.btn{padding-inline:10px}.btn.w{width:100%}.ib{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:var(--mute);flex:none;padding:0;transition:transform .12s}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+input[type=checkbox]{flex:none}
+.in{display:block;width:100%;min-height:54px;padding:10px 16px;margin-top:6px;border:1.5px solid #dbe0d5;border-radius:18px;background:var(--fill);color:var(--ink);font-size:17px;font-weight:600;appearance:none;-webkit-appearance:none}
+textarea.in{min-height:88px;resize:vertical;font-weight:500}
+select.in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c6a62' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:38px}
+.in:focus{border-color:var(--green);outline:3px solid var(--lime);background-color:#fff}
+.in.bad{border-color:var(--orange);background-color:var(--peach)}
+.in::placeholder{color:#6f7d75;font-weight:500}
+.g2,.g3,.g4{display:grid;gap:12px;align-items:end;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st{display:grid;gap:14px}
+.card{background:var(--card);border-radius:28px;padding:20px 18px;box-shadow:var(--sh)}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;background:#e4e8df;border-radius:99px}
+.seg button{min-height:44px;padding:6px 8px;border-radius:99px;font-weight:600;font-size:15px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.chip{min-height:44px;padding:8px 16px;border-radius:99px;font-size:15px;font-weight:600;background:#fff;color:var(--mute);white-space:nowrap}
+.chip b{margin-left:4px;color:var(--ink)}.chip[aria-pressed=true]{background:var(--deep);color:#fff}.chip[aria-pressed=true] b{color:var(--lime)}
+.chip.o{background:var(--fill);box-shadow:inset 0 0 0 1.5px #dbe0d5}.chip.o[aria-pressed=true]{background:var(--orange);color:#1d0f05;box-shadow:none}
+
+/* каркас */
+header.top{padding:calc(var(--st) + 16px) var(--g) 0;position:relative}
+.wrap{max-width:1080px;margin:0 auto}
+main{padding:16px var(--g) calc(var(--sb) + 124px)}
+.hi{gap:12px;min-height:50px}.hi .rb{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.ava{width:48px;height:48px;border-radius:50%;flex:none}
+nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 16px);display:flex;gap:8px;align-items:center}
+nav div{display:flex;gap:2px;padding:6px;border-radius:99px;background:var(--deep);box-shadow:0 14px 30px -10px #0d2b1e99}
+nav div button{display:flex;align-items:center;gap:8px;min-height:52px;min-width:56px;justify-content:center;padding:0 16px;border-radius:99px;color:#c3d3ca;font-weight:700;font-size:15px}
+nav div span{display:none}nav [aria-current]{background:var(--lime);color:var(--deep)}nav [aria-current] span{display:inline}
+nav>button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#1d0f05;box-shadow:0 14px 28px -10px #ff6a24b0;padding:0}nav>button svg.i{width:26px;height:26px}
+.edit nav{display:none}
+.note{background:var(--peach);border-radius:22px;padding:14px 18px;font-size:15px}
+.err{background:#fbe6e3;color:#7a1510}
+
+/* главная */
+.dark{background:var(--dots),linear-gradient(150deg,#14402c,var(--deep) 60%);color:#fff;border-radius:30px;padding:22px 20px;box-shadow:0 18px 34px -20px #0d2b1e}
+.dark .sm{color:#bdd0c5}
+.dark>.big{display:block;font-size:clamp(42px,12.5vw,60px);line-height:1.12;margin-top:4px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--lime);color:var(--deep);white-space:nowrap}
+.dts{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.dts i{width:11px;height:11px;border-radius:50%;background:#ffffff40}.dts .s0{background:var(--orange)}.dts .s1{background:var(--lime)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;color:#d5e2da}
+.q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.q button{display:grid;justify-items:center;gap:8px;padding:12px 2px;font-size:14px;font-weight:600;border-radius:24px;background:#f7f8f5;box-shadow:var(--sh)}
+.q i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 4px 12px -4px #10201a33;transition:transform .12s}
+.q button:first-child i{background:var(--orange)}.q button:nth-child(2) i{background:var(--lime)}
+.objs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-top:14px}
+.obj{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.obj .bd{display:block;width:100%;text-align:left;padding:18px 18px 10px;flex:1}
+.ini{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--leaf);color:var(--deep);font-weight:700;flex:none}
+.obj .nm{flex:1}.obj .nm b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.obj .sum{font-size:34px;line-height:1.15;margin-top:14px;display:block}
+.obj .ft{display:grid;grid-template-columns:1fr 1fr 44px 44px 44px;gap:4px;padding:4px 10px 12px;align-items:center}
+.obj .ft .btn{padding:6px 4px;min-height:44px;font-size:14px;background:var(--fill)}.obj .ft .btn:first-child{background:var(--deep);color:#fff}
+.obj .ft .ib{width:44px;height:44px}
+.stg{font-size:13px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--peach);color:var(--burn);white-space:nowrap;align-self:flex-start}
+.stg.s1{background:var(--lime);color:var(--deep)}.stg.s2{background:#e9ece6;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--g));padding:2px var(--g)}.chips>*{flex:none}
+.it .chips{margin-inline:0;padding-inline:0}
+.empty{text-align:center;display:grid;gap:14px;justify-items:center;padding:36px 20px}
+.tiles{width:120px;height:120px}
+
+/* редактор */
+.edit header.top{position:sticky;top:0;z-index:15;padding-top:calc(var(--st) + 10px);padding-bottom:10px;background:var(--bg)}
+.edit header .ib{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.ttl{flex:1;font-weight:700;font-size:17px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding-right:56px}
+.steps{display:grid;grid-template-columns:repeat(4,auto);gap:2px;margin-top:10px;padding:5px;border-radius:99px;background:#dde2d8}
+.steps button{min-height:44px;color:#4c5a52;font-weight:600;font-size:15px;border-radius:99px;padding:4px 6px}
+.steps button[aria-current]{color:#fff;background:var(--deep)}
+.bar{position:fixed;z-index:20;left:0;right:0;bottom:calc(var(--sb) + 14px);padding:0 var(--g);pointer-events:none}
+.bar .wrap{pointer-events:auto;max-width:560px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);color:#fff;border-radius:99px;padding:7px 7px 7px 24px;box-shadow:0 16px 32px -12px #0d2b1ea6}
+.bar .sm{color:#bdd0c5}.bar b{display:block;font-size:24px;line-height:1.1}
+.bar .btn{min-width:140px;min-height:56px}.bar .wrap.two{padding-left:7px}.bar .two .btn{min-width:0;padding-inline:14px;white-space:nowrap}
+.narrow{max-width:760px;margin-inline:auto}
+.area{background:var(--lime);border-radius:24px;padding:14px 18px 18px;color:var(--deep)}
+.area.o{background:var(--orange);color:#1d0f05}.area .mute,.area .lk,.area label.f{color:inherit}
+.area b{font-size:44px;line-height:1.1}.area .lk{background:#ffffff8c;padding:0 16px;border-radius:99px}
+.sec{padding:0;overflow:hidden}
+.sec>.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;min-height:64px}
+.it{margin:0 8px 8px;padding:8px 12px 14px;background:var(--fill);border-radius:22px}
+.it .in{background-color:#fff}.it .nm{flex:1;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.it .calc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.it .calc>span{padding-bottom:15px;color:var(--mute);font-weight:600}
+.it .res{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px}
+.it .res b{font-size:24px}
+.lk{color:var(--green);font-weight:700;font-size:14px;min-height:44px;padding:6px 0;text-align:left}
+.it .lk{margin-bottom:-10px}
+.add{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 18px 12px;font-weight:700;color:var(--ink)}
+.add svg.i{width:38px;height:38px;padding:9px;border-radius:50%;background:var(--orange);color:#1d0f05}
+.total{text-align:center;padding-bottom:20px}
+.gauge{position:relative;max-width:330px;margin:0 auto}.gauge svg{display:block;width:100%}
+.gauge>div{position:absolute;inset:36% 0 auto}.gauge b{display:block;font-size:clamp(32px,10vw,42px);line-height:1.15}
+.total .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.total .two div{background:#ffffff14;border-radius:20px;padding:12px 14px}.total .two b{display:block;font-size:24px}.total .two div:first-child{background:var(--orange);color:#1d0f05}.total .two div:first-child .sm{color:inherit}
+.lr{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.lr:first-of-type{border-top:0}
+.pb{height:8px;border-radius:9px;background:#e9ece6;margin-bottom:8px;overflow:hidden}.pb i{display:block;height:100%;border-radius:9px;background:var(--orange)}
+
+/* расценки */
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px 6px;align-items:center;margin:0 8px 8px;padding:12px 6px 12px 12px;background:var(--fill);border-radius:22px}
+.pr .nm{font-weight:700;line-height:1.3;letter-spacing:-.01em}
+.pr .v{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:8px}.pr .in{margin-top:0;background-color:#fff}.pr .in.bad{background-color:var(--peach)}
+.prs{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));align-items:start}
+
+/* окна */
+dialog{border:0;padding:0;color:inherit;background:#fff;width:100%;max-width:560px;border-radius:32px 32px 0 0;margin:auto auto 0;max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0a1f16a6}
+dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}
+dialog .hd{position:sticky;top:0;background:#fff;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 14px 10px 20px}dialog .hd .ib{background:var(--fill)}
+dialog .bd{padding:6px 18px calc(var(--sb) + 20px);display:grid;gap:14px}
+dialog .bt{position:sticky;bottom:0;background:#fff;padding:10px 18px calc(var(--sb) + 14px)}
+.pick{display:flex;width:calc(100% - 20px);margin:0 10px 6px;align-items:center;gap:12px;text-align:left;min-height:66px;padding:8px 12px 8px 16px;border-radius:22px;background:var(--fill)}
+.pick span{flex:1;font-weight:700;line-height:1.3;letter-spacing:-.01em}.pick small{display:block;color:var(--mute);font-size:14px;font-weight:600}
+.pick i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:none}
+.pick[aria-pressed=true]{background:var(--deep);color:#fff}.pick[aria-pressed=true] small{color:#bdd0c5}.pick[aria-pressed=true] i{background:var(--lime);color:var(--deep)}
+#toast{position:fixed;z-index:60;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:24px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.2s;width:max-content;max-width:min(92vw,460px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* смета для клиента */
+.doc{background:#fff;color:var(--ink);border-radius:28px;padding:22px 16px;overflow:hidden;box-shadow:var(--sh)}
+.doc .cap{border-bottom:5px solid var(--orange);padding-bottom:14px;margin-bottom:14px}
+.doc h1{font-size:29px;color:var(--deep)}
+.doc table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:16px}
+.doc th{font-size:13px;color:var(--mute);text-align:right;padding:6px 3px;font-weight:700;border-bottom:1.5px solid var(--deep)}
+.doc td{text-align:right;padding:8px 3px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc th:first-child,.doc td:first-child{text-align:left;padding-left:0;white-space:normal}.doc th:last-child,.doc td:last-child{padding-right:0;font-weight:700}
+.doc .gr td{font-weight:800;color:var(--green);border:0;padding-top:16px;padding-bottom:4px;font-size:14px}
+.doc .fin{margin-top:20px;background:var(--leaf);border-radius:22px;padding:18px;display:grid;gap:8px}
+.doc .fin div{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.doc .fin .bg{font-size:23px;font-weight:800;letter-spacing:-.03em;color:var(--deep)}
+
+@media (min-width:700px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}dialog{margin:auto;border-radius:32px}.doc{padding:40px}.doc table{font-size:15px}
+.it .calc{max-width:420px}nav div span{display:inline}.gauge{max-width:380px}}
+@media (min-width:900px){.top2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.top2 .q{grid-template-columns:1fr 1fr}.top2 .q button{align-content:center}.find{display:grid;grid-template-columns:1fr 330px;gap:12px}}
+@media print{@page{size:A4;margin:14mm}body{background:#fff}header,nav,.bar,#toast,dialog{display:none!important}main{padding:0}.doc{padding:0;border-radius:0;overflow:visible;box-shadow:none}.doc table{font-size:11pt}.doc th{font-size:10pt}
+.doc tr,.doc .fin{break-inside:avoid}.doc .gr{break-after:avoid}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.narrow{max-width:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" id="head"></div>
+<nav aria-label="Разделы"><div>
+<button data-a="tab" data-v="home" aria-label="Объекты"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Объекты</span></button>
+<button data-a="tab" data-v="prices" aria-label="Расценки"><svg class="i" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 8.5h.01"/></svg><span>Расценки</span></button>
+<button data-a="tab" data-v="settings" aria-label="Настройки"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Настройки</span></button></div>
+<button data-a="new" aria-label="Новая смета"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</nav></header>
+<main><div class="wrap" id="view"></div></main>
+<div class="bar" id="bar" hidden></div>
+<dialog id="sheet"></dialog><dialog id="ask"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+<script>
+'use strict';
+try {(() => {
+
+/* ───────── Справочники ───────── */
+const UNITS = ['м²', 'п.м.', 'шт'];
+const CATS = [
+  { id: 'floor_prep', name: 'Пол. Подготовка', src: 'floor' },
+  { id: 'floor_fin', name: 'Пол. Финиш, керамогранит', src: 'floor' },
+  { id: 'wall_prep', name: 'Стены. Выравнивание / ГКЛ', src: 'wall' },
+  { id: 'wall_fin', name: 'Стены. Финиш, керамогранит', src: 'wall' },
+  { id: 'plumb', name: 'Сантехника. Финиш', src: 'floor' },
+  { id: 'extra', name: 'Дополнительные работы', src: 'floor' }
+];
+// Стандартные расценки: [id, название, единица, цена (null = не задана), разделы, надбавки]
+const DEF = [
+  ['screed', 'Цементно-песчаная стяжка', 'м²', null, ['floor_prep']],
+  ['primer', 'Грунтование', 'м²', 100, ['floor_prep', 'wall_fin']],
+  ['hydro', 'Гидроизоляция', 'м²', 300, ['floor_prep', 'wall_prep']],
+  ['chase', 'Заполнение сантехнических штроб', 'п.м.', 500, ['floor_prep', 'extra']],
+  ['tile_floor', 'Укладка керамогранита на пол', 'м²', 3000, ['floor_fin'], 1],
+  ['grout', 'Затирка швов эпоксидная', 'м²', 600, ['floor_fin', 'wall_fin']],
+  ['demo', 'Демонтаж', 'м²', null, ['wall_prep']],
+  ['gkl', 'ГКЛ по каркасу + инсталляция', 'м²', null, ['wall_prep']],
+  ['tile_wall', 'Укладка керамогранита на стену', 'м²', 3000, ['wall_fin'], 1],
+  ['holes', 'Отверстия', 'шт', 500, ['wall_fin', 'extra']],
+  ['cut45', 'Запил под 45°', 'п.м.', 1200, ['wall_fin', 'extra']],
+  ['outer', 'Затирка внешнего угла', 'п.м.', 800, ['wall_fin', 'plumb', 'extra']],
+  ['hatch_tile', 'Люк керамогранит', 'шт', null, ['wall_fin', 'plumb']],
+  ['tray_s', 'Изготовление душевого поддона до 0,8 м²', 'шт', 20000, ['plumb']],
+  ['tray_l', 'Изготовление душевого поддона более 0,8 м²', 'шт', 25000, ['plumb']],
+  ['tray_clad', 'Облицовка душевого поддона', 'шт', 25000, ['plumb']],
+  ['bath', 'Установка ванной', 'шт', 3000, ['plumb']],
+  ['screen', 'Экран для ванной с нишей', 'шт', 10000, ['plumb']],
+  ['inst_clad', 'Облицовка инсталляции', 'шт', 15000, ['plumb']],
+  ['inst_box', 'Короб на инсталляцию', 'шт', 5000, ['extra']],
+  ['aqua', 'Короб / ниша аквапанель', 'шт', 5000, ['extra']],
+  ['clean', 'Чистый срез', 'п.м.', 200, ['extra']],
+  ['led', 'Монтаж профиля под светодиодную ленту', 'шт', 1000, ['extra']],
+  ['inner', 'Затирка внутреннего угла', 'п.м.', 350, ['extra']],
+  ['decor', 'Декоративный элемент', 'шт', 2000, ['extra']],
+  ['magnet', 'Магнитный люк скрытого монтажа', 'шт', 5000, ['extra']],
+  ['warm', 'Тёплый пол', 'м²', 1500, ['extra']],
+  ['shelf', 'Полки', 'шт', 3500, ['extra']],
+  ['lift', 'Подъём материала', 'шт', 5000, ['extra']],
+  ['podium', 'Подиум. Песко-бетон по маякам', 'шт', 2500, ['extra']]
+];
+const defPrices = () => DEF.map(([id, name, unit, price, cats, mod]) => ({ id, name, unit, price, cats: [...cats], mod: !!mod, desc: '' }));
+const KIT = [['primer', 'floor_prep'], ['hydro', 'floor_prep'], ['tile_floor', 'floor_fin'], ['grout', 'floor_fin'], ['primer', 'wall_fin'], ['tile_wall', 'wall_fin'], ['grout', 'wall_fin']];
+const MODS = { small: 'Мелкий формат', geo: 'Сложная геометрия' };
+
+/* ───────── Утилиты ───────── */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = o => JSON.parse(JSON.stringify(o));
+const r2 = x => Math.round(+(x * 100).toFixed(6)) / 100;
+const parse = s => { // «1 200,5» → 1200.5; пусто → null
+  const t = String(s ?? '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[^\d.]/g, '');
+  const n = parseFloat(t); return isFinite(n) ? n : null;
+};
+const nf = (n, d = 2) => Number(n || 0).toLocaleString('ru-RU', { maximumFractionDigits: d });
+const rub = n => { const v = r2(n || 0); return v.toLocaleString('ru-RU', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0₽'; };
+const big = t => esc(t).replace(/(₽|м²)$/, '<i>$1</i>'); // единица бледнее цифр
+const val = n => n == null ? '' : String(n).replace('.', ',');
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const dRu = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+const tRu = t => { const d = new Date(t); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const P = { back: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7.5', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pen: 'M4 20h4L20 8l-4-4L4 16z', doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', save: 'M12 4v11M8 11l4 4 4-4M5 16v4h14v-4', bath: 'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0', send: 'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7' };
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+
+/* ───────── Расчёт ───────── */
+// Надбавки складываются: 3000 + 5% + 5% = 3300, а не 3000 × 1,05 × 1,05.
+const unitPrice = (it, p) => r2((it.basePrice || 0) * (100 + modPct(it, p)) / 100);
+const modPct = (it, p) => it.mod ? Object.keys(MODS).reduce((s, k) => s + (it.modifiers[k] ? p.modPercent[k] : 0), 0) : 0;
+function recalc(p) {
+  const d = p.dimensions;
+  p.floorAuto = r2((d.length || 0) * (d.width || 0));
+  p.perimeter = r2(d.mode === 'four' ? d.walls.reduce((s, w) => s + (w || 0), 0) : 2 * ((d.length || 0) + (d.width || 0)));
+  p.wallGross = r2(p.perimeter * (d.height || 0));
+  p.openArea = r2(p.openings.reduce((s, o) => s + (o.w || 0) * (o.h || 0) * (o.n || 0), 0));
+  p.wallAuto = Math.max(0, r2(p.wallGross - p.openArea));
+  p.floorArea = p.floorManual ?? p.floorAuto;
+  p.wallArea = p.wallManual ?? p.wallAuto;
+  for (const it of p.items) {
+    if (it.src) it.quantity = it.src === 'floor' ? p.floorArea : p.wallArea;
+    it.finalUnitPrice = unitPrice(it, p);
+    it.total = r2((it.quantity || 0) * it.finalUnitPrice);
+  }
+  p.total = r2(p.items.reduce((s, i) => s + i.total, 0));
+  p.deposit = Math.round(+(p.total * p.depositPercent / 100).toFixed(4)); // до целого рубля
+  p.rest = r2(p.total - p.deposit);
+  return p;
+}
+
+/* ───────── Хранилище ───────── */
+const KEY = 'smeta.db', DRAFT = 'smeta.draft';
+const DEMO = !!window.claude || window.self !== window.top; // просмотр внутри другого сайта
+let memOnly = false; const mem = {};
+try { localStorage.setItem('smeta.t', '1'); localStorage.removeItem('smeta.t'); } catch { memOnly = true; }
+const lsGet = k => { try { return memOnly ? mem[k] ?? null : localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { if (memOnly) { mem[k] = v; return true; } try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch { toast('Не удалось записать данные: память браузера заполнена. Сделайте резервную копию.'); return false; } };
+
+const num = (v, d = null) => { const n = typeof v === 'number' ? v : parse(v); return n == null || !isFinite(n) ? d : Math.max(0, n); };
+const str = (v, n = 2000) => typeof v === 'string' ? v.slice(0, n) : '';
+const cleanPrice = x => ({ id: str(x?.id, 60) || uid(), name: str(x?.name, 200) || 'Работа', unit: UNITS.includes(x?.unit) ? x.unit : 'шт', price: num(x?.price), cats: (() => { const c = (Array.isArray(x?.cats) ? x.cats : []).filter(c => CATS.some(k => k.id === c)); return c.length ? c : ['extra']; })(), mod: !!x?.mod, desc: str(x?.desc) });
+const cleanSet = s => ({ depositPercent: Math.min(100, num(s?.depositPercent, 30)), modPercent: { small: num(s?.modPercent?.small, 5), geo: num(s?.modPercent?.geo, 5) }, master: str(s?.master, 100), phone: str(s?.phone, 40), stages: Array.isArray(s?.stages) && s.stages.length ? s.stages.map(x => str(x, 40)).filter(Boolean) : ['Замер', 'Монтаж', 'Завершена'], lastBackup: num(s?.lastBackup, 0) });
+function cleanProject(x) {
+  const d = x?.dimensions || {}, now = Date.now();
+  return recalc({
+    id: str(x?.id, 60) || uid(), createdAt: num(x?.createdAt, now), updatedAt: num(x?.updatedAt, now), date: /^\d{4}-\d\d-\d\d$/.test(x?.date) ? x.date : today(),
+    clientName: str(x?.clientName, 200), clientAddress: str(x?.clientAddress, 300), clientPhone: str(x?.clientPhone, 40), notes: str(x?.notes, 5000), stage: str(x?.stage, 40) || 'Замер',
+    dimensions: { mode: d.mode === 'four' ? 'four' : 'box', length: num(d.length), width: num(d.width), height: num(d.height), walls: [0, 1, 2, 3].map(i => num(d.walls?.[i])) },
+    floorManual: num(x?.floorManual), wallManual: num(x?.wallManual),
+    openings: (Array.isArray(x?.openings) ? x.openings : []).map(o => ({ w: num(o?.w), h: num(o?.h), n: num(o?.n, 1) })),
+    items: (Array.isArray(x?.items) ? x.items : []).map(i => ({ id: str(i?.id, 60) || uid(), priceId: str(i?.priceId, 60), category: CATS.some(c => c.id === i?.category) ? i.category : 'extra', name: str(i?.name, 200) || 'Работа', unit: UNITS.includes(i?.unit) ? i.unit : 'шт', quantity: num(i?.quantity), src: ['floor', 'wall'].includes(i?.src) ? i.src : null, basePrice: num(i?.basePrice), customPrice: !!i?.customPrice, mod: !!i?.mod, modifiers: { small: !!i?.modifiers?.small, geo: !!i?.modifiers?.geo } })),
+    modPercent: { small: num(x?.modPercent?.small, 5), geo: num(x?.modPercent?.geo, 5) }, depositPercent: Math.min(100, num(x?.depositPercent, 30)),
+    prices: (Array.isArray(x?.prices) ? x.prices : defPrices()).map(cleanPrice), contract: x?.contract?.name ? { name: str(x.contract.name, 200) } : null
+  });
+}
+const cleanDb = d => ({ version: 1, projects: (Array.isArray(d?.projects) ? d.projects : []).map(cleanProject), prices: (Array.isArray(d?.prices) ? d.prices : defPrices()).map(cleanPrice), settings: cleanSet(d?.settings) });
+let db;
+function loadDb() {
+  const raw = lsGet(KEY); let d = null;
+  if (raw) try { d = JSON.parse(raw); } catch { lsSet(KEY + '.broken', raw); }
+  db = cleanDb(d);
+}
+const saveDb = () => lsSet(KEY, JSON.stringify(db));
+
+// Договоры лежат отдельно, в IndexedDB
+const files = (mode, fn) => new Promise((ok, no) => {
+  const q = indexedDB.open('smeta-files', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('f');
+  q.onerror = () => no(q.error);
+  q.onsuccess = () => { const t = q.result.transaction('f', mode), r = fn(t.objectStore('f')); t.oncomplete = () => { ok(r.result); q.result.close(); }; t.onerror = t.onabort = () => no(t.error); };
+});
+
+/* ───────── Состояние ───────── */
+let tab = 'home', cur = null, step = 'obj', dirty = false, doc = false, isNew = false;
+let q = '', fStage = '', sort = 'upd', draftT;
+const newProject = () => cleanProject({ prices: clone(db.prices), modPercent: db.settings.modPercent, depositPercent: db.settings.depositPercent, stage: db.settings.stages[0] });
+const makeItem = (pr, cat) => {
+  const src = pr.unit === 'м²' ? CATS.find(c => c.id === cat).src : null;
+  return { id: uid(), priceId: pr.id, category: cat, name: pr.name, unit: pr.unit, quantity: pr.unit === 'шт' ? 1 : null, src, basePrice: pr.price, customPrice: false, mod: pr.mod, modifiers: { small: false, geo: false } };
+};
+const writeDraft = () => { clearTimeout(draftT); if (cur && dirty) lsSet(DRAFT, JSON.stringify({ isNew, step, p: cur })); };
+const touch = () => { dirty = true; recalc(cur); live(); clearTimeout(draftT); draftT = setTimeout(writeDraft, 300); };
+const closeEditor = () => { clearTimeout(draftT); lsSet(DRAFT, null); cur = null; dirty = doc = false; tab = 'home'; render(); scrollTo(0, 0); };
+const open = (p, s = 'obj', fresh = false) => { cur = clone(p); recalc(cur); isNew = fresh; dirty = false; doc = false; step = s; render(); scrollTo(0, 0); };
+function save(quiet) {
+  if (!cur.clientName.trim()) { step = 'obj'; doc = false; render(); const e = $('#clientName'); e.classList.add('bad'); e.focus(); toast('Укажите имя заказчика, чтобы сохранить смету'); return false; }
+  cur.updatedAt = Date.now(); recalc(cur);
+  const i = db.projects.findIndex(x => x.id === cur.id), prev = db.projects[i];
+  i < 0 ? db.projects.push(clone(cur)) : db.projects[i] = clone(cur);
+  if (!saveDb()) { i < 0 ? db.projects.pop() : db.projects[i] = prev; return false; }
+  clearTimeout(draftT); lsSet(DRAFT, null); dirty = false; isNew = false;
+  navigator.storage?.persist?.().catch(() => {});
+  if (!quiet) toast(memOnly ? 'Сохранено только до закрытия страницы' : 'Смета сохранена');
+  return true;
+}
+
+/* ───────── Экраны ───────── */
+const tilesArt = `<svg class="tiles" viewBox="0 0 150 150" aria-hidden="true"><path fill="#17683f" d="M0 0h70v70H0z"/><path fill="#b4ea62" d="M76 0h70v70H76z"/><path fill="#dfe5d8" d="M0 76h70v70H0z"/><path fill="#ff6a24" d="M76 76h70v28l-42 42H76z"/><path fill="#c74a05" d="m146 110-36 36h4l32-32z"/></svg>`;
+const stageOpts = v => [...new Set([...db.settings.stages, v])].filter(Boolean).map(s => `<option${s === v ? ' selected' : ''}>${esc(s)}</option>`).join('');
+const stageCls = s => 's' + db.settings.stages.indexOf(s);
+
+function render() {
+  document.body.classList.toggle('edit', !!cur);
+  document.querySelectorAll('nav button').forEach(b => b.dataset.v === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#bar').hidden = !cur;
+  if (cur) return doc ? viewDoc() : viewEdit();
+  ({ home: viewHome, prices: viewPrices, settings: viewSettings })[tab]();
+}
+
+const AVA = `<svg class="ava" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#0d2b1e"/><path fill="#b4ea62" d="M13 13h10v10H13z"/><path fill="#fff" d="M25 13h10v10H25zM13 25h10v10H13z"/><path fill="#ff6a24" d="M25 25h10v4l-6 6h-4z"/></svg>`;
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? b : c;
+function viewHome() {
+  const done = db.settings.stages.at(-1), act = db.projects.filter(p => p.stage !== done), cnt = s => db.projects.filter(p => p.stage === s).length;
+  $('#head').innerHTML = `<div class="row hi">${AVA}<h2 style="flex:1">${esc(db.settings.master) || 'Мои объекты'}</h2><button class="ib rb" data-a="tab" data-v="settings" aria-label="Настройки">${ic('gear')}</button></div>`;
+  const top = `<div class="top2 st"><section class="dark"><div class="row sp"><span class="sm">Сметы в работе</span><span class="pill">${act.length} ${plural(act.length, 'объект', 'объекта', 'объектов')}</span></div><b class="big num">${big(rub(act.reduce((s, p) => s + p.total, 0)))}</b>
+    <div class="dts" aria-hidden="true">${db.settings.stages.map((s, i) => `<i class="s${i}"></i>`.repeat(Math.min(24, cnt(s)))).join('')}</div><div class="key">${db.settings.stages.map(s => `<span>${esc(s)}: ${cnt(s)}</span>`).join('')}</div></section>
+    <div class="q">${[['new', '', 'plus', 'Новая'], ['newkit', '', 'bath', 'Санузел'], ['tab', 'prices', 'tag', 'Цены'], ['tab', 'settings', 'save', 'Копия']].map(([a, v, i, t]) => `<button data-a="${a}" data-v="${v}"><i>${ic(i)}</i>${t}</button>`).join('')}</div></div>`;
+  const n = db.projects.length;
+  const old = n && !DEMO && Date.now() - Math.max(db.settings.lastBackup, Math.min(...db.projects.map(p => p.createdAt))) > 14 * 864e5;
+  $('#view').innerHTML =
+    (memOnly ? `<p class="note err">Браузер запретил хранить данные: сметы пропадут после закрытия страницы. Откройте приложение не в режиме инкогнито.</p>` : '') +
+    (DEMO ? `<p class="note">Это пробный просмотр. Печать, отправка PDF и работа без интернета включатся в установленном приложении. Рабочие сметы ведите там.</p>` : '') +
+    (n ? `<div class="st" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${top}<div class="find st"><input class="in" id="q" type="search" placeholder="Поиск: имя, адрес, телефон" aria-label="Поиск" value="${esc(q)}" style="margin:0;background-color:#fff;border-color:#fff"><select class="in" id="sort" style="margin:0;background-color:#fff;border-color:#fff" aria-label="Сортировка">${[['upd', 'Сначала недавно изменённые'], ['new', 'Сначала новые'], ['old', 'Сначала старые'], ['sum', 'Сначала дорогие']].map(([v, t]) => `<option value="${v}"${sort === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="chips">${['', ...new Set([...db.settings.stages, ...db.projects.map(p => p.stage)])].map(s => `<button class="chip" data-a="fstage" data-v="${esc(s)}" aria-pressed="${fStage === s}">${esc(s || 'Все')}<b>${s ? cnt(s) : n}</b></button>`).join('')}</div></div>
+    <div class="objs" id="objs"></div>${old ? `<p class="note" style="margin-top:16px">Копии данных нет больше двух недель. <button class="lk" data-a="tab" data-v="settings">Сделать копию</button></p>` : ''}`
+      : `<div class="card empty" style="margin-top:${memOnly || DEMO ? 14 : 0}px">${tilesArt}<h1>Первая смета <span>за пару минут</span></h1><p class="mute">Введите размеры, выберите работы, и приложение посчитает итог и предоплату.</p><button class="btn go w" data-a="new">${ic('plus')}Новая смета</button><button class="btn w" data-a="sample">Посмотреть на примере</button></div>`);
+  if (n) listObjs();
+}
+function listObjs() {
+  const s = q.trim().toLowerCase();
+  const list = db.projects.filter(p => (!fStage || p.stage === fStage) && (!s || `${p.clientName} ${p.clientAddress} ${p.clientPhone}`.toLowerCase().includes(s)))
+    .sort({ upd: (a, b) => b.updatedAt - a.updatedAt, new: (a, b) => b.createdAt - a.createdAt, old: (a, b) => a.createdAt - b.createdAt, sum: (a, b) => b.total - a.total }[sort]);
+  $('#objs').innerHTML = list.map(p => `<article class="card obj"><button class="bd" data-a="open" data-v="${esc(p.id)}"><span class="row"><span class="ini">${esc([...p.clientName.replace(/^Пример: /, '')].filter((c, i, a) => /\p{L}/u.test(c) && (!i || a[i - 1] === ' ')).slice(0, 2).join('').toUpperCase() || '#')}</span><span class="nm"><b>${esc(p.clientName)}</b><span class="mute sm">${esc(p.clientAddress) || 'Адрес не указан'}</span></span><span class="stg ${stageCls(p.stage)}">${esc(p.stage)}</span></span>
+    <span class="sum big num">${big(rub(p.total))}</span><span class="mute sm">Создана ${tRu(p.createdAt)}, изменена ${tRu(p.updatedAt)}</span></button>
+    <div class="ft"><button class="btn" data-a="open" data-v="${esc(p.id)}">Открыть</button><button class="btn" data-a="edit" data-v="${esc(p.id)}">Изменить</button><button class="ib" data-a="client" data-v="${esc(p.id)}" aria-label="Смета для клиента">${ic('doc')}</button><button class="ib" data-a="dup" data-v="${esc(p.id)}" aria-label="Дублировать">${ic('copy')}</button><button class="ib" data-a="delp" data-v="${esc(p.id)}" aria-label="Удалить">${ic('del')}</button></div></article>`).join('')
+    || `<p class="mute">Ничего не найдено. Измените поиск или выберите другую стадию.</p>`;
+}
+
+/* Редактор */
+const STEPS = [['obj', 'Объект'], ['size', 'Размеры'], ['work', 'Работы'], ['sum', 'Итог']];
+function viewEdit() {
+  $('#head').innerHTML = `<div class="row"><button class="ib" data-a="back" aria-label="Назад к объектам">${ic('back')}</button><span class="ttl">${esc(cur.clientName) || 'Новая смета'}</span></div>
+    <div class="steps">${STEPS.map(([k, t]) => `<button data-a="step" data-v="${k}"${k === step ? ' aria-current="step"' : ''}>${t}</button>`).join('')}</div>`;
+  $('#bar').innerHTML = `<div class="wrap"><div><span class="mute sm">Итого</span><b class="big num" data-l="total"></b></div><button class="btn go" data-a="save">Сохранить</button></div>`;
+  $('#view').innerHTML = `<div class="narrow st">${({ obj: vObj, size: vSize, work: vWork, sum: vSum })[step]()}</div>`;
+  live();
+}
+const fld = (k, label, attrs = '') => `<label class="f">${label}<input class="in" id="${k}" data-f="${k}" value="${esc(cur[k])}" ${attrs}></label>`;
+const nfld = (path, label, v, ph = '0') => `<label class="f">${label}<input class="in num" id="${path.replace(/\W/g, '-')}" data-n="${path}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${val(v)}"></label>`;
+const next = (s, t) => `<button class="btn dk w" data-a="step" data-v="${s}">${t}</button>`;
+
+const vObj = () => `<section class="card st"><h2>Заказчик</h2>${fld('clientName', 'Имя', 'placeholder="Иван Иванов" autocomplete="off"')}${fld('clientAddress', 'Адрес', 'placeholder="Улица, дом, квартира" autocomplete="off"')}${fld('clientPhone', 'Телефон (необязательно)', 'type="tel" autocomplete="off"')}
+  <div class="g2"><label class="f">Стадия<select class="in" id="stage" data-f="stage">${stageOpts(cur.stage)}</select></label>${fld('date', 'Дата сметы', 'type="date"')}</div>
+  <label class="f">Комментарий для себя (клиент не увидит)<textarea class="in" id="notes" data-f="notes">${esc(cur.notes)}</textarea></label></section>
+  ${DEMO ? '' : `<section class="card st"><h2>Договор</h2>${cur.contract ? `<p style="overflow-wrap:anywhere"><b>${esc(cur.contract.name)}</b></p><div class="g2"><button class="btn" data-a="copen">Открыть</button><button class="btn no" data-a="cdel">Удалить</button></div>` : `<p class="mute sm">Файл хранится только на этом устройстве.</p><button class="btn ln" data-a="cadd">Прикрепить файл</button>`}</section>`}
+  ${next('size', 'Дальше: размеры')}`;
+
+const areaBox = (k, title, o) => { const man = cur[k + 'Manual'] != null; return `<div class="area${o ? ' o' : ''}"><div class="row sp"><h3>${title}</h3><button class="lk" data-a="man" data-v="${k}">${man ? 'Вернуть авторасчёт' : 'Изменить'}</button></div>
+  <b class="big num" data-l="${k}Area"></b><p class="sm mute" data-l="${k}Exp"></p>${man ? `<div style="margin-top:8px">${nfld(k + 'Manual', 'Площадь вручную, м²', cur[k + 'Manual'])}</div>` : ''}</div>`; };
+const vSize = () => { const d = cur.dimensions; return `<section class="card st"><h2>Помещение</h2><div class="g3">${nfld('dimensions.length', 'Длина, м', d.length, '2')}${nfld('dimensions.width', 'Ширина, м', d.width, '1,8')}${nfld('dimensions.height', 'Высота, м', d.height, '2,7')}</div>
+  <div class="seg"><button data-a="mode" data-v="box" aria-pressed="${d.mode === 'box'}">Прямоугольное</button><button data-a="mode" data-v="four" aria-pressed="${d.mode === 'four'}">4 разные стены</button></div>
+  ${d.mode === 'four' ? `<div class="g2 g4">${d.walls.map((w, i) => nfld('dimensions.walls.' + i, `Стена ${i + 1}, м`, w)).join('')}</div>` : ''}${areaBox('floor', 'Площадь пола')}</section>
+  <section class="card st"><h2>Проёмы</h2>${cur.openings.map((o, i) => `<div class="row" style="align-items:end"><div class="g3" style="flex:1;gap:8px">${nfld(`openings.${i}.w`, 'Ширина, м', o.w)}${nfld(`openings.${i}.h`, 'Высота, м', o.h)}${nfld(`openings.${i}.n`, 'Кол-во', o.n)}</div><button class="ib" data-a="odel" data-v="${i}" aria-label="Удалить проём">${ic('x')}</button></div>`).join('') || '<p class="mute sm">Площадь дверей и окон вычитается из стен.</p>'}
+  <div class="g2"><button class="btn ln" data-a="oadd" data-v="door">+ Дверь 0,8×2</button><button class="btn ln" data-a="oadd">+ Другой</button></div>${areaBox('wall', 'Площадь стен', 1)}</section>${next('work', 'Дальше: работы')}`; };
+
+const vWork = () => {
+  const mods = cur.items.some(i => i.mod);
+  return `${cur.items.length ? '' : `<section class="card st"><h2>С чего начать</h2><p class="mute">Набор «Санузел» сразу добавит грунтование, гидроизоляцию пола, укладку и затирку на пол и стены. Лишнее можно убрать.</p><button class="btn go" data-a="kit">Добавить набор «Санузел»</button></section>`}
+  ${CATS.map(c => { const its = cur.items.filter(i => i.category === c.id); return `<section class="card sec"><div class="hd"><h2>${c.name}</h2>${its.length ? `<b class="num" data-l="cat-${c.id}"></b>` : ''}</div>${its.map(vItem).join('')}<button class="add" data-a="pick" data-v="${c.id}">${ic('plus')}Добавить работу</button></section>`; }).join('')}
+  ${mods ? `<section class="card st"><h2>Размер надбавок в этой смете</h2><div class="g2">${nfld('modPercent.small', 'Мелкий формат, %', cur.modPercent.small)}${nfld('modPercent.geo', 'Сложная геометрия, %', cur.modPercent.geo)}</div><p class="mute sm">Мелкий формат: плитка 30×60 см и меньше. Надбавки складываются.</p></section>` : ''}
+  <button class="btn ln w" data-a="reprice">Обновить цены по моим расценкам</button>${next('sum', 'Дальше: итог')}`;
+};
+const vItem = it => {
+  const tray = /^tray_[sl]$/.test(it.priceId), src = it.unit === 'м²' ? CATS.find(c => c.id === it.category).src : null;
+  return `<div class="it"><div class="row" style="align-items:flex-start"><span class="nm" style="padding-top:11px">${esc(it.name)}</span><button class="ib" data-a="idel" data-v="${esc(it.id)}" aria-label="Удалить работу">${ic('del')}</button></div>
+  ${tray ? `<div class="seg" style="margin-bottom:10px"><button data-a="tray" data-v="${esc(it.id)}" data-w="tray_s" aria-pressed="${it.priceId === 'tray_s'}">До 0,8 м²</button><button data-a="tray" data-v="${esc(it.id)}" data-w="tray_l" aria-pressed="${it.priceId === 'tray_l'}">Более 0,8 м²</button></div>` : ''}
+  <div class="calc"><label class="f">Количество, ${it.unit}<input class="in num" id="q-${esc(it.id)}" data-q="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${val(it.quantity)}"></label><span>×</span>
+  <label class="f">Цена, ₽<input class="in num" id="p-${esc(it.id)}" data-p="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="цена" value="${val(it.basePrice)}"></label></div>
+  ${it.mod ? `<div class="chips" style="margin-top:10px;flex-wrap:wrap">${Object.entries(MODS).map(([k, t]) => `<button class="chip o" data-a="mod" data-v="${esc(it.id)}" data-w="${k}" aria-pressed="${it.modifiers[k]}">${t} +<span data-l="pct-${k}"></span>%</button>`).join('')}</div>` : ''}
+  <div class="res"><span class="sm mute" data-l="exp-${esc(it.id)}"></span><b class="big num" data-l="it-${esc(it.id)}"></b></div>
+  ${src ? `<button class="lk" data-a="link" data-v="${esc(it.id)}" data-l="link-${esc(it.id)}"></button>` : ''}</div>`;
+};
+const problems = () => cur.items.filter(i => !i.quantity || i.basePrice == null);
+const vSum = () => { const bad = problems(); return `<section class="dark total"><div class="gauge"><svg viewBox="0 0 330 262" aria-hidden="true" id="ticks"></svg><div><span class="sm">Итого</span><b class="big num" data-l="total"></b><span class="pill" style="margin-top:8px"><span>Предоплата <span data-l="pct"></span>%</span></span></div></div><div class="two"><div><span class="sm">Предоплата</span><b class="big num" data-l="deposit"></b></div><div><span class="sm">Остаток</span><b class="big num" data-l="rest"></b></div></div></section>
+  ${bad.length ? `<p class="note">Не заполнено количество или цена: ${bad.map(i => esc(i.name)).join(', ')}. Работы без количества в смету клиента не попадут.</p>` : ''}
+  <section class="card">${nfld('depositPercent', 'Предоплата, %', cur.depositPercent)}</section><button class="btn go w" data-a="doc">${ic('doc')}Смета для клиента</button>
+  <section class="card"><h2 style="margin-bottom:10px">Площадь</h2><div class="lr"><span>Пол</span><b class="num">${nf(cur.floorArea)} м²</b></div><div class="lr"><span>Стены</span><b class="num">${nf(cur.wallArea)} м²</b></div></section>
+  ${CATS.map(c => { const its = cur.items.filter(i => i.category === c.id); return its.length ? `<section class="card"><div class="row sp" style="margin-bottom:8px"><h2>${c.name}</h2><b class="num" data-l="cat-${c.id}"></b></div><div class="pb"><i style="width:${cur.total ? its.reduce((s, i) => s + i.total, 0) / cur.total * 100 : 0}%"></i></div>${its.map(i => `<div class="lr"><span>${esc(i.name)}<br><span class="sm mute" data-l="exp-${esc(i.id)}"></span></span><b class="num">${rub(i.total)}</b></div>`).join('')}</section>` : ''; }).join('') || '<p class="mute">Работы ещё не добавлены.</p>'}`; };
+
+// Обновляет только цифры, не трогая поля ввода
+function live() {
+  if (!cur) return;
+  const p = cur, m = { total: rub(p.total), deposit: rub(p.deposit), rest: rub(p.rest), pct: nf(p.depositPercent), 'pct-small': nf(p.modPercent.small), 'pct-geo': nf(p.modPercent.geo), floorArea: nf(p.floorArea) + ' м²', wallArea: nf(p.wallArea) + ' м²',
+    floorExp: `Авторасчёт: ${nf(p.dimensions.length)} × ${nf(p.dimensions.width)} = ${nf(p.floorAuto)} м²`,
+    wallExp: `Авторасчёт: ${nf(p.perimeter)} × ${nf(p.dimensions.height)} = ${nf(p.wallGross)} м²${p.openArea ? `, минус проёмы ${nf(p.openArea)} = ${nf(p.wallAuto)} м²` : ''}` };
+  for (const c of CATS) m['cat-' + c.id] = rub(p.items.filter(i => i.category === c.id).reduce((s, i) => s + i.total, 0));
+  for (const i of p.items) {
+    const on = i.mod ? Object.keys(MODS).filter(k => i.modifiers[k]) : [];
+    m['it-' + i.id] = rub(i.total);
+    m['exp-' + i.id] = i.basePrice == null ? 'Укажите цену' : (on.length ? `${rub(i.basePrice)}${on.map(k => ` + ${nf(p.modPercent[k])}%`).join('')} = ${rub(i.finalUnitPrice)}/${i.unit}. ` : '') + `${nf(i.quantity, 3)} ${i.unit} × ${rub(i.finalUnitPrice)}`;
+    const src = CATS.find(c => c.id === i.category).src;
+    m['link-' + i.id] = i.src ? `Берётся из площади ${src === 'floor' ? 'пола' : 'стен'}` : `Взять площадь ${src === 'floor' ? 'пола' : 'стен'}: ${nf(src === 'floor' ? p.floorArea : p.wallArea)} м²`;
+    const qi = document.getElementById('q-' + i.id), pi = document.getElementById('p-' + i.id);
+    if (qi) { qi.classList.toggle('bad', i.quantity == null); if (i.src && document.activeElement !== qi) qi.value = val(i.quantity); }
+    if (pi) pi.classList.toggle('bad', i.basePrice == null);
+  }
+  document.querySelectorAll('[data-l]').forEach(e => { const v = m[e.dataset.l]; if (v != null && e.textContent !== v) e.classList.contains('big') ? e.innerHTML = big(v) : e.textContent = v; });
+  // Шкала: доля предоплаты оранжевыми рисками
+  const g = $('#ticks'); if (g) g.innerHTML = Array.from({ length: 61 }, (_, i) => { const a = (150 + i * 4) * Math.PI / 180, on = i / 60 * 100 <= p.depositPercent && p.depositPercent > 0, c = Math.cos(a), s = Math.sin(a), q = on ? 126 : 132; return `<path d="M${165 + c * q} ${160 + s * q}L${165 + c * 150} ${160 + s * 150}" stroke="${on ? '#ff6a24' : '#ffffff4d'}" stroke-width="${on ? 5 : 3}" stroke-linecap="round"/>`; }).join('');
+}
+
+/* Выбор работ */
+function pickSheet(cat) {
+  const known = new Set(cur.prices.map(x => x.id)), all = [...cur.prices, ...db.prices.filter(x => !known.has(x.id))].filter(x => x.cats.includes(cat));
+  const s = $('#sheet'), top = s.scrollTop;
+  s.innerHTML = `<div class="hd"><h2>${CATS.find(c => c.id === cat).name}</h2><button class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div>
+  ${all.map(x => { const on = cur.items.some(i => i.priceId === x.id && i.category === cat); return `<button class="pick" data-a="pk" data-v="${esc(x.id)}" data-w="${cat}" aria-pressed="${on}"><span>${esc(x.name)}<small>${x.price == null ? 'цена не задана' : rub(x.price) + '/' + x.unit}${x.desc ? ', ' + esc(x.desc) : ''}</small></span><i>${ic(on ? 'ok' : 'plus')}</i></button>`; }).join('')}
+  <button class="add" data-a="own" data-v="${cat}">${ic('plus')}Добавить свою работу</button><div class="bt"><button class="btn dk w" data-a="close">Готово</button></div>`;
+  if (!s.open) s.showModal(); s.scrollTop = top;
+}
+// Форма работы: для сметы (own) и для расценок
+function workForm({ item, cat, own }) {
+  const x = item || { name: '', unit: 'м²', price: null, cats: [cat || 'extra'], mod: false, desc: '' }, s = $('#sheet');
+  s.innerHTML = `<form class="fm"><div class="hd"><h2>${item ? 'Изменить работу' : 'Новая работа'}</h2><button type="button" class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd">
+  <label class="f">Название<input class="in" id="w-name" value="${esc(x.name)}" autocomplete="off"></label>
+  <label class="f">Раздел<select class="in" id="w-cat">${x.cats.length > 1 ? `<option value="">Несколько: ${x.cats.map(c => CATS.find(k => k.id === c).name).join('; ')}</option>` : ''}${CATS.map(c => `<option value="${c.id}"${x.cats.length === 1 && x.cats[0] === c.id ? ' selected' : ''}>${c.name}</option>`).join('')}</select></label>
+  <div><span class="sm mute" style="font-weight:600">Единица измерения</span><div class="seg" id="w-unit" style="margin-top:5px">${UNITS.map(u => `<button type="button" data-a="unit" data-v="${u}" aria-pressed="${u === x.unit}">${u}</button>`).join('')}</div></div>
+  <label class="f">Цена за единицу, ₽<input class="in num" id="w-price" inputmode="decimal" value="${val(x.price)}" autocomplete="off"></label>
+  <label class="f">Описание (необязательно)<input class="in" id="w-desc" value="${esc(x.desc)}" autocomplete="off"></label>
+  <label class="row" style="min-height:44px"><input type="checkbox" id="w-mod" style="width:24px;height:24px;accent-color:var(--green)"${x.mod ? ' checked' : ''}><span>Можно включать надбавки за мелкий формат и геометрию</span></label>
+  ${own ? `<label class="row" style="min-height:44px"><input type="checkbox" id="w-keep" checked style="width:24px;height:24px;accent-color:var(--green)"><span>Сохранить в «Мои расценки»</span></label>` : ''}
+  <button class="btn go w">${own ? 'Добавить в смету' : 'Сохранить'}</button>${item ? `<button type="button" class="btn no w" data-a="wdel" data-v="${esc(item.id)}">Удалить работу</button>` : ''}</div></form>`;
+  if (!s.open) s.showModal(); s.scrollTop = 0;
+  s.querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#w-name').value.trim(), price = parse($('#w-price').value);
+    if (!name) { $('#w-name').classList.add('bad'); $('#w-name').focus(); return toast('Введите название работы'); }
+    if (price == null) { $('#w-price').classList.add('bad'); $('#w-price').focus(); return toast('Введите цену, можно 0'); }
+    const c = $('#w-cat').value, v = { id: item?.id || uid(), name, price, unit: $('#w-unit [aria-pressed=true]').dataset.v, desc: $('#w-desc').value.trim(), mod: $('#w-mod').checked, cats: c ? [c] : x.cats };
+    if (own) {
+      cur.prices.push(clone(v)); if ($('#w-keep').checked) { db.prices.push(clone(v)); saveDb(); }
+      cur.items.push(makeItem(v, c)); s.close(); touch(); render();
+    } else { const i = db.prices.findIndex(z => z.id === v.id); i < 0 ? db.prices.push(v) : db.prices[i] = v; saveDb(); s.close(); render(); toast('Расценка сохранена'); }
+  };
+}
+
+/* Расценки */
+function viewPrices() {
+  $('#head').innerHTML = `<div class="st" style="padding-top:6px"><h1>Мои расценки <span>${db.prices.length} ${plural(db.prices.length, 'работа', 'работы', 'работ')}</span></h1><p class="mute">Новые цены попадут только в новые сметы. Сохранённые сметы не изменятся.</p><div><button class="btn go" data-a="wnew">${ic('plus')}Новая работа</button></div></div>`;
+  $('#view').innerHTML = `<div class="prs">${CATS.map(c => { const l = db.prices.filter(x => x.cats[0] === c.id); return l.length ? `<section class="card sec"><div class="hd"><h2>${c.name}</h2></div>${l.map(x => `<div class="pr"><span class="nm">${esc(x.name)}${x.cats.length > 1 ? `<span class="sm mute" style="display:block;font-weight:500">Общая цена, также: ${x.cats.slice(1).map(k => CATS.find(z => z.id === k).name.split('.')[0].toLowerCase()).join(', ')}</span>` : ''}</span><button class="ib" data-a="wedit" data-v="${esc(x.id)}" aria-label="Изменить работу">${ic('pen')}</button>
+  <div class="v"><input class="in num${x.price == null ? ' bad' : ''}" id="pp-${esc(x.id)}" data-pp="${esc(x.id)}" inputmode="decimal" autocomplete="off" aria-label="Цена, ₽: ${esc(x.name)}" placeholder="укажите цену" value="${val(x.price)}"><select class="in" id="pu-${esc(x.id)}" data-pu="${esc(x.id)}" aria-label="Единица: ${esc(x.name)}">${UNITS.map(u => `<option${u === x.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></div></div>`).join('')}</section>` : ''; }).join('')}</div>
+  <button class="btn ln w" data-a="reset" style="margin-top:16px">Восстановить стандартные цены</button>`;
+}
+
+/* Настройки */
+function viewSettings() {
+  const s = db.settings, inp = (k, t, a = '') => `<label class="f">${t}<input class="in" id="s-${k}" data-s="${k}" value="${esc(typeof s[k] === 'number' ? val(s[k]) : s[k])}" ${a}></label>`;
+  $('#head').innerHTML = `<h1 style="padding-top:6px">Настройки <span>и копия данных</span></h1>`;
+  $('#view').innerHTML = `<div class="prs" style="margin-top:0"><section class="card st"><h2>Резервная копия</h2><p class="mute">Сметы хранятся только на этом устройстве. Раз в пару недель сохраняйте копию: по ней данные восстановятся и на другом телефоне.</p>
+  <p class="sm"><b>Последняя копия: ${s.lastBackup ? tRu(s.lastBackup) : 'ещё не было'}</b></p>
+  <button class="btn go" data-a="exp">Экспортировать мои сметы</button><button class="btn" data-a="imp">Импортировать сметы</button><div class="g2"><button class="btn ln" data-a="expp">Экспорт расценок</button><button class="btn ln" data-a="imp">Импорт расценок</button></div><p class="mute sm">Файлы договоров в копию не входят.</p></section>
+  <div class="st"><section class="card st"><h2>В смете для клиента</h2>${inp('master', 'Мастер', 'placeholder="Имя, как увидит клиент"')}${inp('phone', 'Телефон', 'type="tel"')}</section>
+  <section class="card st"><h2>Для новых смет</h2>${inp('depositPercent', 'Предоплата, %', 'inputmode="decimal"')}<div class="g2"><label class="f">Мелкий формат, %<input class="in" id="s-small" data-s="small" inputmode="decimal" value="${val(s.modPercent.small)}"></label><label class="f">Сложная геометрия, %<input class="in" id="s-geo" data-s="geo" inputmode="decimal" value="${val(s.modPercent.geo)}"></label></div></section></div></div>`;
+}
+
+/* ───────── Смета для клиента ───────── */
+const docGroups = () => CATS.map(c => ({ name: c.name, items: cur.items.filter(i => i.category === c.id && i.quantity > 0) })).filter(g => g.items.length);
+const docInfo = () => [['Заказчик', cur.clientName], ['Адрес', cur.clientAddress], ['Дата', dRu(cur.date)], ['Мастер', [db.settings.master, db.settings.phone].filter(Boolean).join(', ')]].filter(x => x[1]);
+function viewDoc() {
+  $('#head').innerHTML = `<div class="row" ><button class="ib" data-a="undoc" aria-label="Назад к смете">${ic('back')}</button><span class="ttl">Смета для клиента</span></div>`;
+  $('#bar').innerHTML = `<div class="wrap${DEMO ? '' : ' two'}">${DEMO ? '<span class="sm mute">Печать и PDF работают в установленном приложении</span>' : `<button class="btn ln" style="flex:1" data-a="print">Печать</button><button class="btn go" style="flex:1.4" data-a="pdf">${ic('send')}Отправить PDF</button>`}</div>`;
+  const g = docGroups();
+  $('#view').innerHTML = `<div class="narrow"><article class="doc"><div class="cap"><h1>Смета на работы</h1></div>${docInfo().map(([k, v]) => `<p>${k}: <b style="overflow-wrap:anywhere">${esc(v)}</b></p>`).join('')}
+  <table><thead><tr><th>Работа</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${g.map(x => `<tr class="gr"><td colspan="4">${x.name}</td></tr>` + x.items.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${nf(i.quantity, 3)}&nbsp;${i.unit}</td><td class="num">${rub(i.finalUnitPrice)}</td><td class="num">${rub(i.total)}</td></tr>`).join('')).join('')}</tbody></table>
+  <div class="fin"><div class="bg"><span>Итого</span><span class="num">${rub(cur.total)}</span></div><div><span>Предоплата ${nf(cur.depositPercent)}%</span><span class="num">${rub(cur.deposit)}</span></div><div><span>Остаток</span><span class="num">${rub(cur.rest)}</span></div></div></article></div>`;
+  document.fonts?.load('700 12px Manrope', 'Смета ₽1').catch(() => {});
+}
+// PDF собирается прямо в телефоне: страницы A4 рисуются на canvas и упаковываются в файл
+function pdfPages() {
+  const W = 595, H = 842, K = 3, pages = []; let c, y;
+  const font = (w, s) => { c.font = `${w} ${s}px Manrope, -apple-system, Arial, sans-serif`; };
+  const t = (s, x, yy, { w = 500, s: sz = 10.5, col = '#10201a', al = 'left' } = {}) => { font(w, sz); c.fillStyle = col; c.textAlign = al; c.fillText(s, x, yy); };
+  const wrap = (s, max, w, sz) => { font(w, sz); const out = []; let l = ''; for (let word of s.split(/\s+/)) { while (c.measureText(word).width > max) { let n = word.length; while (n > 1 && c.measureText(word.slice(0, n)).width > max) n--; if (l) out.push(l); l = ''; out.push(word.slice(0, n)); word = word.slice(n); } const k = l ? l + ' ' + word : word; if (c.measureText(k).width > max) { out.push(l); l = word; } else l = k; } if (l) out.push(l); return out; };
+  const page = () => { const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K; c = cv.getContext('2d'); c.scale(K, K); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); pages.push(cv); y = 48; };
+  const head = () => { const o = { w: 700, s: 9.5, col: '#56675c', al: 'right' }; t('Работа', 40, y, { ...o, al: 'left' }); t('Кол-во', 370, y, o); t('Цена', 460, y, o); t('Сумма', 555, y, o); c.fillStyle = '#0d2b1e'; c.fillRect(40, y + 7, 515, 1); y += 24; };
+  const need = h => { if (y + h > H - 48) { page(); head(); } };
+  page(); c.fillStyle = '#0d2b1e'; c.fillRect(0, 0, W, 84); c.fillStyle = '#ff6a24'; c.fillRect(0, 84, W, 5);
+  t('Смета на работы', 40, 53, { w: 800, s: 26, col: '#fff' }); y = 116;
+  for (const [k, v] of docInfo()) { t(k, 40, y, { col: '#56675c' }); for (const l of wrap(v, 415, 700, 11)) { t(l, 140, y, { w: 700, s: 11 }); y += 16; } y += 2; }
+  y += 16; head();
+  for (const g of docGroups()) {
+    need(56); t(g.name, 40, y + 4, { w: 800, s: 11.5, col: '#17683f' }); y += 22;
+    for (const i of g.items) {
+      const ls = wrap(i.name, 255, 500, 10.5), h = ls.length * 14 + 8; need(h);
+      ls.forEach((l, n) => t(l, 40, y + n * 14));
+      t(`${nf(i.quantity, 3)} ${i.unit}`, 370, y, { al: 'right' }); t(rub(i.finalUnitPrice), 460, y, { al: 'right' }); t(rub(i.total), 555, y, { al: 'right', w: 700 });
+      c.fillStyle = '#d9e0d4'; c.fillRect(40, y + h - 14, 515, .6); y += h + 2;
+    }
+    y += 6;
+  }
+  if (y + 100 > H - 40) page();
+  c.fillStyle = '#e6f7cb'; c.fillRect(40, y, 515, 88);
+  t('Итого', 56, y + 30, { w: 800, s: 18 }); t(rub(cur.total), 539, y + 30, { w: 800, s: 18, al: 'right' });
+  t(`Предоплата ${nf(cur.depositPercent)}%`, 56, y + 53, { w: 700, s: 11.5 }); t(rub(cur.deposit), 539, y + 53, { w: 700, s: 11.5, al: 'right' });
+  t('Остаток', 56, y + 72, { w: 700, s: 11.5 }); t(rub(cur.rest), 539, y + 72, { w: 700, s: 11.5, al: 'right' });
+  return pages;
+}
+function makePdf() {
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0;
+  const put = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, f) => { off[n] = len; put(n + ' 0 obj\n'); f(); put('\nendobj\n'); };
+  const pg = pdfPages().map(cv => { const s = atob(cv.toDataURL('image/jpeg', .9).split(',')[1]), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return { b, w: cv.width, h: cv.height }; });
+  put('%PDF-1.4\n');
+  obj(1, () => put('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2, () => put(`<</Type/Pages/Count ${pg.length}/Kids[${pg.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]>>`));
+  pg.forEach((p, i) => {
+    const n = 3 + i * 3, s = 'q 595 0 0 842 0 0 cm /I Do Q';
+    obj(n, () => put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n + 2} 0 R>>>>/Contents ${n + 1} 0 R>>`));
+    obj(n + 1, () => put(`<</Length ${s.length}>>stream\n${s}\nendstream`));
+    obj(n + 2, () => { put(`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.b.length}>>stream\n`); put(p.b); put('\nendstream'); });
+  });
+  const at = len, cnt = off.length;
+  put(`xref\n0 ${cnt}\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${cnt}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+// На телефоне открывает «Поделиться», на компьютере скачивает. true = файл отдан
+async function give(blob, name) {
+  const f = new File([blob], name, { type: blob.type });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+}
+const fname = s => s.replace(/[^\p{L}\p{N} ._-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+/* ───────── Диалоги, импорт ───────── */
+let askEnd = null;
+const ask = (title, text, btns) => new Promise(ok => {
+  const d = $('#ask'); askEnd = v => { askEnd = null; d.close(); ok(v); };
+  d.innerHTML = `<div class="bd" style="padding-top:22px"><h2>${esc(title)}</h2>${text ? `<p class="mute">${esc(text)}</p>` : ''}${btns.map(([v, t, c]) => `<button class="btn w ${c || ''}" data-a="ans" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
+  d.showModal();
+});
+$('#ask').addEventListener('cancel', e => { e.preventDefault(); askEnd?.(''); });
+const sure = (t, x, y = 'Удалить') => ask(t, x, [['y', y, 'no'], ['', 'Отмена', 'ln']]).then(v => v === 'y');
+let onFile; const pickFile = (accept, fn) => { const f = $('#file'); f.accept = accept; f.value = ''; onFile = fn; f.click(); };
+$('#file').onchange = e => e.target.files[0] && onFile(e.target.files[0]);
+
+async function importFile(f) {
+  let d; try { d = JSON.parse(await f.text()); } catch { return toast('Не получилось прочитать файл. Нужен JSON, сохранённый этим приложением.'); }
+  if (d?.app !== 'smeta-plitochnika') return toast('Это не копия из «Сметы плиточника».');
+  const pr = Array.isArray(d.projects) ? d.projects.map(cleanProject) : [], hasP = Array.isArray(d.prices);
+  const v = await ask('Загрузить данные из файла?', `${pr.length ? `Смет в файле: ${pr.length}. Они добавятся к вашим; если смета уже есть, останется более свежая. ` : ''}${hasP ? `Расценок в файле: ${d.prices.length}.` : ''}`,
+    [...(hasP ? [['all', pr.length ? 'Загрузить сметы и заменить расценки' : 'Заменить мои расценки', 'go']] : []), ...(pr.length ? [['pr', 'Загрузить только сметы', hasP ? '' : 'go']] : []), ['', 'Отмена', 'ln']]);
+  if (!v) return;
+  const before = clone(db); let n = 0;
+  for (const p of pr) { p.contract = null; const i = db.projects.findIndex(x => x.id === p.id); if (i < 0) { db.projects.push(p); n++; } else if (p.updatedAt > db.projects[i].updatedAt) { p.contract = db.projects[i].contract; db.projects[i] = p; n++; } }
+  if (v === 'all') { db.prices = d.prices.map(cleanPrice); if (d.settings) db.settings = { ...cleanSet(d.settings), lastBackup: db.settings.lastBackup }; }
+  if (!saveDb()) { db = before; return; }
+  render(); toast(pr.length ? `Загружено смет: ${n}` : 'Расценки загружены');
+}
+function sample() {
+  const p = newProject(); p.clientName = 'Пример: Иван Иванов'; p.clientAddress = 'ул. Садовая, 12, кв. 8';
+  p.dimensions = { mode: 'box', length: 2, width: 1.8, height: 2.7, walls: [null, null, null, null] }; p.openings = [{ w: .8, h: 2, n: 1 }];
+  for (const [id, cat, n] of [['hydro', 'floor_prep'], ['tile_floor', 'floor_fin'], ['grout', 'floor_fin'], ['primer', 'wall_fin'], ['tile_wall', 'wall_fin'], ['holes', 'wall_fin', 6], ['cut45', 'wall_fin', 4], ['outer', 'wall_fin', 4], ['bath', 'plumb', 1], ['screen', 'plumb', 1]]) {
+    const [, name, unit, price, , mod] = DEF.find(x => x[0] === id), it = makeItem({ id, name, unit, price, mod: !!mod }, cat); if (n) it.quantity = n; p.items.push(it);
+  }
+  db.projects.push(recalc(p)); saveDb();
+}
+
+/* ───────── Действия ───────── */
+const proj = id => db.projects.find(p => p.id === id), item = id => cur.items.find(i => i.id === id);
+const delItem = async it => { if (!await sure('Удалить работу из сметы?', it.name)) return false; cur.items = cur.items.filter(i => i !== it); touch(); render(); return true; };
+const A = {
+  tab(v) { tab = v; render(); scrollTo(0, 0); },
+  newkit() { const p = newProject(); for (const [id, cat] of KIT) { const x = p.prices.find(z => z.id === id); if (x) p.items.push(makeItem(x, cat)); } open(p, 'obj', true); touch(); toast('Работы для санузла уже добавлены. Впишите заказчика и размеры.'); },
+  new() { open(newProject(), 'obj', true); },
+  sample() { sample(); render(); },
+  open(v) { open(proj(v), 'sum'); }, edit(v) { open(proj(v), 'obj'); },
+  client(v) { open(proj(v), 'sum'); doc = true; render(); },
+  fstage(v) { fStage = v; render(); },
+  async dup(v) {
+    const p = clone(proj(v)); Object.assign(p, { id: uid(), createdAt: Date.now(), updatedAt: Date.now(), date: today(), clientName: p.clientName + ' (копия)', contract: null, stage: db.settings.stages[0] });
+    p.items.forEach(i => i.id = uid());
+    const diff = p.items.some(i => !i.customPrice && db.prices.some(x => x.id === i.priceId && x.price != null && x.price !== i.basePrice));
+    if (diff && await ask('Какие цены взять в копию?', 'С момента создания сметы ваши расценки изменились.', [['new', 'Текущие расценки', 'go'], ['old', 'Цены из старой сметы', 'ln']]) === 'new') reprice(p);
+    else if (!diff) p.prices = clone(db.prices);
+    db.projects.push(recalc(p)); if (!saveDb()) { db.projects.pop(); return; } open(p, 'obj'); toast('Копия создана. Измените заказчика и адрес.');
+  },
+  async delp(v) { const p = proj(v); if (!await sure('Удалить объект?', `${p.clientName}, ${rub(p.total)}. Вернуть смету не получится.`)) return; db.projects = db.projects.filter(x => x !== p); saveDb(); if (p.contract) files('readwrite', s => s.delete(p.id)).catch(() => {}); if (!db.projects.some(x => x.stage === fStage)) fStage = ''; render(); toast('Объект удалён'); },
+  async back() {
+    if (!dirty) return closeEditor();
+    const v = await ask('Сохранить изменения?', '', [['y', 'Сохранить', 'go'], ['n', 'Не сохранять', 'no'], ['', 'Продолжить редактирование', 'ln']]);
+    if (v === 'y') { if (save()) closeEditor(); } else if (v === 'n') closeEditor();
+  },
+  step(v) { step = v; if (dirty) writeDraft(); render(); scrollTo(0, 0); },
+  save() { if (save()) render(); },
+  mode(v) { cur.dimensions.mode = v; const d = cur.dimensions; if (v === 'four' && d.walls.every(w => w == null)) d.walls = [d.length, d.width, d.length, d.width]; touch(); render(); },
+  man(v) { const k = v + 'Manual'; if (cur[k] == null) { cur[k] = cur[v + 'Auto']; touch(); render(); const e = $('#' + k); e.focus(); e.select(); } else { cur[k] = null; touch(); render(); } },
+  oadd(v) { cur.openings.push(v ? { w: .8, h: 2, n: 1 } : { w: null, h: null, n: 1 }); touch(); render(); },
+  odel(v) { cur.openings.splice(+v, 1); touch(); render(); },
+  kit() { for (const [id, cat] of KIT) { const x = cur.prices.find(p => p.id === id); if (x) cur.items.push(makeItem(x, cat)); } touch(); render(); },
+  pick(v) { pickSheet(v); },
+  async pk(v, cat) {
+    const has = cur.items.find(i => i.priceId === v && i.category === cat);
+    if (has) { if (await delItem(has)) pickSheet(cat); return; }
+    const x = cur.prices.find(p => p.id === v) || (() => { const n = clone(db.prices.find(p => p.id === v)); cur.prices.push(n); return n; })();
+    const other = /^tray_[sl]$/.test(v) && cur.items.find(i => /^tray_[sl]$/.test(i.priceId));
+    if (other) setTray(other, v); else cur.items.push(makeItem(x, cat));
+    touch(); render(); pickSheet(cat);
+  },
+  tray(v, w) { setTray(item(v), w); touch(); render(); },
+  own(v) { workForm({ cat: v, own: true }); },
+  idel(v) { delItem(item(v)); },
+  mod(v, w) { const i = item(v); i.modifiers[w] = !i.modifiers[w]; touch(); render(); },
+  link(v) { const i = item(v); if (i.src) return; i.src = CATS.find(c => c.id === i.category).src; touch(); render(); },
+  async reprice() { if (await ask('Обновить цены?', 'Цены в этой смете заменятся на текущие из «Моих расценок». Цены, которые вы вписали вручную, останутся.', [['y', 'Обновить', 'go'], ['', 'Отмена', 'ln']]) !== 'y') return; reprice(cur); touch(); render(); toast('Цены обновлены'); },
+  doc() { if (!docGroups().length) return toast('Добавьте хотя бы одну работу с количеством'); doc = true; render(); scrollTo(0, 0); },
+  undoc() { doc = false; step = 'sum'; render(); scrollTo(0, 0); },
+  print() { const t = document.title; document.title = fname('Смета ' + cur.clientName); window.print(); setTimeout(() => document.title = t, 1000); },
+  async pdf() { await give(makePdf(), fname('Смета ' + cur.clientName) + '.pdf'); },
+  close() { $('#sheet').close(); },
+  ans(v) { askEnd?.(v); },
+  unit(v, w, b) { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  wnew() { workForm({}); }, wedit(v) { workForm({ item: db.prices.find(x => x.id === v) }); },
+  async wdel(v) { const x = db.prices.find(p => p.id === v); if (!await sure('Удалить работу из расценок?', `${x.name}. В сохранённых сметах она останется.`)) return; db.prices = db.prices.filter(p => p !== x); saveDb(); $('#sheet').close(); render(); },
+  async reset() { if (!await sure('Восстановить стандартные цены?', 'Стандартные работы вернутся к исходным ценам и единицам. Работы, которые вы добавили сами, останутся.', 'Восстановить')) return; const d = defPrices(), ids = new Set(d.map(x => x.id)); db.prices = [...d, ...db.prices.filter(x => !ids.has(x.id))]; saveDb(); render(); toast('Стандартные цены восстановлены'); },
+  async exp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); const at = Date.now(); if (await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', ...db }, null, 1)], { type: 'application/json' }), `smeta-kopiya-${today()}.json`)) { db.settings.lastBackup = at; saveDb(); render(); } },
+  async expp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', prices: db.prices }, null, 1)], { type: 'application/json' }), `rascenki-${today()}.json`); },
+  imp() { pickFile('.json,application/json', importFile); },
+  cadd() { pickFile('', async f => { try { await files('readwrite', s => s.put(f, cur.id)); cur.contract = { name: f.name }; touch(); render(); } catch { toast('Не удалось сохранить файл на устройстве'); } }); },
+  async copen() { try { const f = await files('readonly', s => s.get(cur.id)); if (!f) return toast('Файла нет на этом устройстве'); const w = matchMedia('(pointer:coarse)').matches ? null : window.open(URL.createObjectURL(f)); if (!w) await give(f, cur.contract.name); } catch { toast('Не удалось открыть файл'); } },
+  async cdel() { if (!await sure('Удалить договор?', cur.contract.name)) return; await files('readwrite', s => s.delete(cur.id)).catch(() => {}); cur.contract = null; touch(); render(); }
+};
+function setTray(it, id) { const x = cur.prices.find(p => p.id === id) || db.prices.find(p => p.id === id) || defPrices().find(p => p.id === id); Object.assign(it, { priceId: id, name: x.name, basePrice: x.price, customPrice: false }); }
+function reprice(p) { p.prices = clone(db.prices); for (const i of p.items) { const x = db.prices.find(z => z.id === i.priceId); if (x && x.price != null && !i.customPrice && x.unit === i.unit) i.basePrice = x.price; } }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b) return A[b.dataset.a]?.(b.dataset.v, b.dataset.w, b);
+  if (e.target.id === 'sheet') $('#sheet').close();
+});
+const isNum = e => e.matches('[data-n],[data-q],[data-p],[data-pp],#w-price,#s-depositPercent,#s-small,#s-geo');
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (isNum(t)) {
+    if (/[-−]/.test(t.value)) toast('Отрицательные значения не допускаются');
+    const c = t.value.replace(/[^\d.,\s\u00a0]/g, ''); if (c !== t.value) t.value = c;
+    if (/percent|small|geo/i.test(t.id) && parse(t.value) > 100) t.value = '100';
+    t.classList.remove('bad');
+  }
+  const n = parse(t.value);
+  if (t.id === 'q') { q = t.value; return listObjs(); }
+  if (d.f) { cur[d.f] = t.value; t.classList.remove('bad'); if (d.f === 'clientName') $('.ttl').textContent = t.value || 'Новая смета'; return touch(); }
+  if (d.n) { const ks = d.n.split('.'), l = ks.pop(); let o = cur; for (const k of ks) o = o[k]; o[l] = n ?? (/ercent/.test(d.n) ? 0 : null); return touch(); }
+  if (d.q) { const i = item(d.q); i.quantity = n; i.src = null; return touch(); }
+  if (d.p) { const i = item(d.p); i.basePrice = n; i.customPrice = true; return touch(); }
+  if (d.pp) { db.prices.find(x => x.id === d.pp).price = n; t.classList.toggle('bad', n == null); return saveDb(); }
+  if (d.s) { const s = db.settings; if (d.s === 'small' || d.s === 'geo') s.modPercent[d.s] = n ?? 0; else s[d.s] = d.s === 'depositPercent' ? n ?? 0 : t.value; return saveDb(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'sort') { sort = t.value; listObjs(); }
+  if (t.dataset.pu) { db.prices.find(x => x.id === t.dataset.pu).unit = t.value; saveDb(); }
+});
+document.addEventListener('focusin', e => { if (isNum(e.target)) setTimeout(() => e.target.select?.(), 0); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) writeDraft(); });
+addEventListener('pagehide', writeDraft);
+addEventListener('storage', e => { if (e.key === KEY) { loadDb(); if (!cur && !document.activeElement?.matches('input')) render(); } });
+
+/* ───────── Запуск ───────── */
+loadDb();
+if (DEMO && !lsGet(KEY)) sample();
+try { const d = JSON.parse(lsGet(DRAFT)); if (d?.p) { cur = cleanProject(d.p); isNew = !!d.isNew; step = STEPS.some(s => s[0] === d.step) ? d.step : 'obj'; dirty = true; toast('Продолжаем несохранённую смету'); } } catch { /* черновик повреждён */ }
+render();
+if ('serviceWorker' in navigator && /^http/.test(location.protocol) && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();} catch (e) {
+  document.getElementById('view').innerHTML = '<p class="note err">Приложение не запустилось. Обновите страницу. Сметы на устройстве не удалены.</p><pre class="sm" style="white-space:pre-wrap"></pre>';
+  document.querySelector('#view pre').textContent = String(e && e.stack || e);
+}
+</script>
+</body>
+</html>
