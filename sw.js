@@ -1,11 +1,11 @@
-// Офлайн-режим: отдаём файлы из кэша сразу, а в фоне скачиваем свежую версию.
-// Обновление приложения появится при следующем запуске.
-const CACHE = 'smeta-v5';
+// Офлайн-режим. Все файлы одной версии скачиваются вместе и меняются вместе.
+// При каждом обновлении приложения нужно увеличить номер в CACHE.
+const CACHE = 'smeta-v6';
 const FILES = ['./', './index.html', './plan.js', './three.min.js', './manifest.json', './icon-192.png', './icon-512.png',
   './apple-touch-icon.png', './fonts/manrope-cyrillic.woff2', './fonts/manrope-latin.woff2', './fonts/manrope-latin-ext.woff2'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -19,11 +19,6 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(key, { ignoreSearch: true });
-    const fresh = fetch(e.request, { cache: 'no-cache' }).then(r => {
-      if (r.ok && !r.redirected) cache.put(key, r.clone());
-      return r;
-    });
-    if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
-    return fresh;
+    return hit || fetch(e.request);
   })());
 });

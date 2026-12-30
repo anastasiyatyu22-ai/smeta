@@ -988,7 +988,11 @@ loadDb();
 if (DEMO && !lsGet(KEY)) sample();
 try { const d = JSON.parse(lsGet(DRAFT)); if (d?.p) { cur = cleanProject(d.p); isNew = !!d.isNew; step = STEPS.some(s => s[0] === d.step) ? d.step : 'obj'; dirty = true; toast('Продолжаем несохранённую смету'); } } catch { /* черновик повреждён */ }
 render();
-if ('serviceWorker' in navigator && /^http/.test(location.protocol) && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^http/.test(location.protocol) && !DEMO) {
+  const had = !!navigator.serviceWorker.controller; let once = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !once) { once = true; writeDraft(); location.reload(); } }); // пришла новая версия
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => document.hidden || r.update().catch(() => {}))).catch(() => {});
+}
 })();} catch (e) {
   document.getElementById('view').innerHTML = '<p class="note err">Приложение не запустилось. Обновите страницу. Сметы на устройстве не удалены.</p><pre class="sm" style="white-space:pre-wrap"></pre>';
   document.querySelector('#view pre').textContent = String(e && e.stack || e);
