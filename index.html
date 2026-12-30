@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Смета плиточника</title>
-<meta name="claude:search" content="Калькулятор смет на плиточные работы. Мастер вводит размеры помещения, выбирает работы, а приложение считает площади, надбавки, итог и предоплату и готовит смету для клиента. Интерфейс для телефона в духе банковского приложения: белые карточки, тёмно-зелёная сводка, оранжевые кнопки. Tile work estimate calculator, price list, client quote.">
+<meta name="claude:search" content="Калькулятор смет на плиточные работы. Мастер вводит размеры помещения, выбирает работы, а приложение считает площади, надбавки, итог и предоплату и готовит смету для клиента. Есть 3D-раскладка плитки с подрезками и подсчётом количества. Интерфейс для телефона в духе банковского приложения: белые карточки, тёмно-зелёная сводка, оранжевые кнопки. Tile work estimate calculator, price list, client quote.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e9ebe6">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -77,7 +77,7 @@ nav>button{width:64px;height:64px;border-radius:50%;display:grid;place-items:cen
 .dark{background:var(--dots),linear-gradient(150deg,#14402c,var(--deep) 60%);color:#fff;border-radius:30px;padding:22px 20px;box-shadow:0 18px 34px -20px #0d2b1e}
 .dark .sm{color:#bdd0c5}
 .dark>.big{display:block;font-size:clamp(42px,12.5vw,60px);line-height:1.12;margin-top:4px}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--lime);color:var(--deep);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--lime);color:var(--deep);white-space:nowrap;flex:none}
 .dts{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}.dts i{width:11px;height:11px;border-radius:50%;background:#ffffff40}.dts .s0{background:var(--orange)}.dts .s1{background:var(--lime)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:14px;color:#d5e2da}
 .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -104,8 +104,8 @@ nav>button{width:64px;height:64px;border-radius:50%;display:grid;place-items:cen
 .edit header.top{position:sticky;top:0;z-index:15;padding-top:calc(var(--st) + 10px);padding-bottom:10px;background:var(--bg)}
 .edit header .ib{background:#fff;color:var(--ink);box-shadow:var(--sh)}
 .ttl{flex:1;font-weight:700;font-size:17px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding-right:56px}
-.steps{display:grid;grid-template-columns:repeat(4,auto);gap:2px;margin-top:10px;padding:5px;border-radius:99px;background:#dde2d8}
-.steps button{min-height:44px;color:#4c5a52;font-weight:600;font-size:15px;border-radius:99px;padding:4px 6px}
+.steps{display:flex;overflow-x:auto;scrollbar-width:none;gap:1px;margin-top:10px;padding:5px;border-radius:99px;background:#dde2d8}
+.steps button{flex:1 0 auto;min-height:44px;color:#4c5a52;font-weight:600;font-size:14px;letter-spacing:-.02em;border-radius:99px;padding:4px 8px}
 .steps button[aria-current]{color:#fff;background:var(--deep)}
 .bar{position:fixed;z-index:20;left:0;right:0;bottom:calc(var(--sb) + 14px);padding:0 var(--g);pointer-events:none}
 .bar .wrap{pointer-events:auto;max-width:560px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);color:#fff;border-radius:99px;padding:7px 7px 7px 24px;box-shadow:0 16px 32px -12px #0d2b1ea6}
@@ -136,6 +136,21 @@ nav>button{width:64px;height:64px;border-radius:50%;display:grid;place-items:cen
 .lr:first-of-type{border-top:0}
 .pb{height:8px;border-radius:9px;background:#e9ece6;margin-bottom:8px;overflow:hidden}.pb i{display:block;height:100%;border-radius:9px;background:var(--orange)}
 
+/* раскладка */
+.pv{position:relative;height:min(100vw,56vh);min-height:300px;border-radius:22px;overflow:hidden;background:#e3e8dd}
+.pv.flat{height:auto;min-height:0}.pv.flat canvas{display:block;width:100%}
+.pvb{padding:10px;display:grid;gap:10px}.pvb .row .ib{background:var(--fill);color:var(--ink)}
+.pvb.full{position:fixed;inset:0;z-index:40;border-radius:0;padding:calc(var(--st) + 10px) 10px calc(var(--sb) + 10px);grid-template-rows:auto 1fr auto;overflow:auto}.pvb.full .pv{height:auto;min-height:0}
+.pvb .chips{margin-inline:0;padding-inline:0}.pvb .hint{text-align:center;font-size:14px;color:var(--mute)}
+.chip.w{box-shadow:inset 0 0 0 2px var(--orange)}.pvb .chip:not([aria-pressed=true]){background:var(--fill)}
+.li{display:flex;width:100%;align-items:center;gap:12px;text-align:left;min-height:62px;padding:8px 14px;border-radius:22px;background:var(--fill)}
+.li span{flex:1;font-weight:700;line-height:1.3}.li small{display:block;color:var(--mute);font-size:14px;font-weight:500}
+.sw{width:44px;height:44px;border-radius:12px;flex:none;background-size:cover;box-shadow:inset 0 0 0 1px #0002}
+.stp{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:4px;align-items:center;margin-top:6px}.stp .in{margin:0;text-align:center;padding-inline:4px}.stp .ib{background:var(--fill);color:var(--ink);font-size:22px}
+.edg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px;color:var(--mute)}.edg b{display:block;font-size:18px;color:var(--ink);font-weight:600}.edg div{background:var(--fill);border-radius:16px;padding:8px 2px}.edg .x{background:var(--orange);color:#1d0f05}.edg .x b{color:inherit}
+.cnt{display:grid;gap:10px;padding:14px 0;border-top:1px solid #ffffff26}.cnt:first-of-type{border-top:0}.cnt .big{font-size:40px;line-height:1.1}.cnt p{color:#d5e2da;font-size:15px}
+input[type=color].in{padding:6px;height:54px}
+
 /* расценки */
 .pr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:6px 6px;align-items:center;margin:0 8px 8px;padding:12px 6px 12px 12px;background:var(--fill);border-radius:22px}
 .pr .nm{font-weight:700;line-height:1.3;letter-spacing:-.01em}
@@ -165,6 +180,7 @@ dialog .bt{position:sticky;bottom:0;background:#fff;padding:10px 18px calc(var(-
 .doc td{text-align:right;padding:8px 3px;border-bottom:1px solid var(--line);vertical-align:top}
 .doc th:first-child,.doc td:first-child{text-align:left;padding-left:0;white-space:normal}.doc th:last-child,.doc td:last-child{padding-right:0;font-weight:700}
 .doc .gr td{font-weight:800;color:var(--green);border:0;padding-top:16px;padding-bottom:4px;font-size:14px}
+.doc .rm td{font-size:17px;font-weight:800;color:var(--ink);border:0;padding-top:24px;padding-bottom:0}
 .doc .fin{margin-top:20px;background:var(--leaf);border-radius:22px;padding:18px;display:grid;gap:8px}
 .doc .fin div{display:flex;justify-content:space-between;gap:12px;font-weight:700}
 .doc .fin .bg{font-size:23px;font-weight:800;letter-spacing:-.03em;color:var(--deep)}
@@ -173,7 +189,7 @@ dialog .bt{position:sticky;bottom:0;background:#fff;padding:10px 18px calc(var(-
 .it .calc{max-width:420px}nav div span{display:inline}.gauge{max-width:380px}}
 @media (min-width:900px){.top2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.top2 .q{grid-template-columns:1fr 1fr}.top2 .q button{align-content:center}.find{display:grid;grid-template-columns:1fr 330px;gap:12px}}
 @media print{@page{size:A4;margin:14mm}body{background:#fff}header,nav,.bar,#toast,dialog{display:none!important}main{padding:0}.doc{padding:0;border-radius:0;overflow:visible;box-shadow:none}.doc table{font-size:11pt}.doc th{font-size:10pt}
-.doc tr,.doc .fin{break-inside:avoid}.doc .gr{break-after:avoid}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.narrow{max-width:none}}
+.doc tr,.doc .fin{break-inside:avoid}.doc .gr,.doc .rm{break-after:avoid}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.narrow{max-width:none}}
 </style>
 </head>
 <body>
@@ -189,13 +205,14 @@ dialog .bt{position:sticky;bottom:0;background:#fff;padding:10px 18px calc(var(-
 <dialog id="sheet"></dialog><dialog id="ask"></dialog>
 <div id="toast" role="status"></div>
 <input type="file" id="file" hidden>
+<script src="plan.js"></script>
 <script>
 'use strict';
 try {(() => {
 
 /* ───────── Справочники ───────── */
-const UNITS = ['м²', 'п.м.', 'шт'];
-const CATS = [
+const UNITS = ['м²', 'п.м.', 'шт', 'компл.', 'час'];
+const DEFCATS = [
   { id: 'floor_prep', name: 'Пол. Подготовка', src: 'floor' },
   { id: 'floor_fin', name: 'Пол. Финиш, керамогранит', src: 'floor' },
   { id: 'wall_prep', name: 'Стены. Выравнивание / ГКЛ', src: 'wall' },
@@ -240,6 +257,11 @@ const defPrices = () => DEF.map(([id, name, unit, price, cats, mod]) => ({ id, n
 const KIT = [['primer', 'floor_prep'], ['hydro', 'floor_prep'], ['tile_floor', 'floor_fin'], ['grout', 'floor_fin'], ['primer', 'wall_fin'], ['tile_wall', 'wall_fin'], ['grout', 'wall_fin']];
 const MODS = { small: 'Мелкий формат', geo: 'Сложная геометрия' };
 
+// Разделы: стандартные плюс свои. В смете хранится снимок, поэтому удаление раздела её не ломает.
+const cats = () => cur ? [...cur.cats, ...db.cats.filter(c => !cur.cats.some(x => x.id === c.id))] : db.cats;
+const catBy = id => cats().find(c => c.id === id) || { id, name: 'Другие работы', src: null };
+const units = () => [...new Set([...UNITS, ...db.prices.map(x => x.unit)])];
+
 /* ───────── Утилиты ───────── */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -261,22 +283,26 @@ const tRu = t => { const d = new Date(t); return `${pad(d.getDate())}.${pad(d.ge
 const P = { back: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6 6 18', plus: 'M12 5v14M5 12h14', ok: 'M5 12.5l4.5 4.5L19 7.5', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', del: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', pen: 'M4 20h4L20 8l-4-4L4 16z', doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', tag: 'M3 12V4h8l10 10-8 8zM7.5 8.5h.01', save: 'M12 4v11M8 11l4 4 4-4M5 16v4h14v-4', bath: 'M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2', gear: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0', send: 'M12 15V3M8 7l4-4 4 4M5 13v7h14v-7' };
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[k]}"/></svg>`;
 let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); };
+let G = null; // объект, который сейчас правится в окне
 
 /* ───────── Расчёт ───────── */
 // Надбавки складываются: 3000 + 5% + 5% = 3300, а не 3000 × 1,05 × 1,05.
 const unitPrice = (it, p) => r2((it.basePrice || 0) * (100 + modPct(it, p)) / 100);
 const modPct = (it, p) => it.mod ? Object.keys(MODS).reduce((s, k) => s + (it.modifiers[k] ? p.modPercent[k] : 0), 0) : 0;
 function recalc(p) {
-  const d = p.dimensions;
-  p.floorAuto = r2((d.length || 0) * (d.width || 0));
-  p.perimeter = r2(d.mode === 'four' ? d.walls.reduce((s, w) => s + (w || 0), 0) : 2 * ((d.length || 0) + (d.width || 0)));
-  p.wallGross = r2(p.perimeter * (d.height || 0));
-  p.openArea = r2(p.openings.reduce((s, o) => s + (o.w || 0) * (o.h || 0) * (o.n || 0), 0));
-  p.wallAuto = Math.max(0, r2(p.wallGross - p.openArea));
-  p.floorArea = p.floorManual ?? p.floorAuto;
-  p.wallArea = p.wallManual ?? p.wallAuto;
+  for (const m of p.rooms) {
+    const d = m.dimensions;
+    m.floorAuto = r2((d.length || 0) * (d.width || 0));
+    m.perimeter = r2(d.mode === 'four' ? d.walls.reduce((s, w) => s + (w || 0), 0) : 2 * ((d.length || 0) + (d.width || 0)));
+    m.wallGross = r2(m.perimeter * (d.height || 0));
+    m.openArea = r2(m.openings.reduce((s, o) => s + (o.w || 0) * (o.h || 0) * (o.n || 0), 0));
+    m.wallAuto = Math.max(0, r2(m.wallGross - m.openArea));
+    m.floorArea = m.floorManual ?? m.floorAuto;
+    m.wallArea = m.wallManual ?? m.wallAuto;
+  }
   for (const it of p.items) {
-    if (it.src) it.quantity = it.src === 'floor' ? p.floorArea : p.wallArea;
+    const m = p.rooms.find(x => x.id === it.roomId) || p.rooms[0];
+    if (it.src) it.quantity = it.src === 'floor' ? m.floorArea : m.wallArea;
     it.finalUnitPrice = unitPrice(it, p);
     it.total = r2((it.quantity || 0) * it.finalUnitPrice);
   }
@@ -296,22 +322,44 @@ const lsSet = (k, v) => { if (memOnly) { mem[k] = v; return true; } try { v == n
 
 const num = (v, d = null) => { const n = typeof v === 'number' ? v : parse(v); return n == null || !isFinite(n) ? d : Math.max(0, n); };
 const str = (v, n = 2000) => typeof v === 'string' ? v.slice(0, n) : '';
-const cleanPrice = x => ({ id: str(x?.id, 60) || uid(), name: str(x?.name, 200) || 'Работа', unit: UNITS.includes(x?.unit) ? x.unit : 'шт', price: num(x?.price), cats: (() => { const c = (Array.isArray(x?.cats) ? x.cats : []).filter(c => CATS.some(k => k.id === c)); return c.length ? c : ['extra']; })(), mod: !!x?.mod, desc: str(x?.desc) });
+const cleanUnit = u => str(u, 14).trim() || 'шт';
+const cleanCats = a => { const l = (Array.isArray(a) ? a : DEFCATS).map(c => ({ id: str(c?.id, 60) || uid(), name: str(c?.name, 100) || 'Раздел', src: ['floor', 'wall'].includes(c?.src) ? c.src : null })); return l.length ? l : clone(DEFCATS); };
+const cleanPrice = cs => x => { const c = (Array.isArray(x?.cats) ? x.cats : []).filter(c => cs.some(k => k.id === c)); return { id: str(x?.id, 60) || uid(), name: str(x?.name, 200) || 'Работа', unit: cleanUnit(x?.unit), price: num(x?.price), cats: c.length ? c : [cs.at(-1).id], mod: !!x?.mod, desc: str(x?.desc) }; };
+const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+const newTile = x => ({ id: str(x?.id, 60) || uid(), name: str(x?.name, 60) || 'Плитка', w: num(x?.w, 60), h: num(x?.h, 60), j: num(x?.j, 2), color: hex(x?.color, '#dcd8cf'), grout: hex(x?.grout, '#77746c'), box: num(x?.box), img: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x?.img) && x.img.length < 2e5 ? x.img : null });
+const cleanLay = (l, ids, d) => ({ tile: l && (l.tile === null || ids.includes(l.tile)) ? l.tile : d, rot: !!l?.rot, pat: ['half', 'third'].includes(l?.pat) ? l.pat : 'grid', ox: signed(l?.ox), oy: signed(l?.oy), top: num(l?.top) });
+const signed = v => typeof v === 'number' && isFinite(v) ? v : 0;
+const wallNo = (v, d = 0) => [0, 1, 2, 3].includes(+v) ? +v : d;
+function cleanRoom(x, ids) {
+  const d = x?.dimensions || {}, p = x?.plan || {}, arr = a => Array.isArray(a) ? a : [];
+  return {
+    id: str(x?.id, 60) || uid(), name: str(x?.name, 100) || 'Помещение',
+    dimensions: { mode: d.mode === 'four' ? 'four' : 'box', length: num(d.length), width: num(d.width), height: num(d.height), walls: [0, 1, 2, 3].map(i => num(d.walls?.[i])) },
+    floorManual: num(x?.floorManual), wallManual: num(x?.wallManual),
+    openings: arr(x?.openings).map(o => ({ w: num(o?.w), h: num(o?.h), n: num(o?.n, 1), wall: wallNo(o?.wall, 2), x: num(o?.x), y: num(o?.y, 0) })),
+    plan: {
+      lays: Object.fromEntries(['floor', ...Plan.SURF].map(k => [k, cleanLay(p.lays?.[k], ids, ids[0])])),
+      objects: arr(p.objects).filter(o => Plan.TYPES[o?.type]).map(o => { const T = Plan.TYPES[o.type]; return { id: str(o.id, 60) || uid(), type: o.type, name: str(o.name, 60) || T[0], w: num(o.w, T[1]), d: num(o.d, T[2]), h: num(o.h, T[3]), elev: num(o.elev, 0), wall: wallNo(o.wall), off: num(o.off, 0), dist: num(o.dist, 0), cut: !!o.cut, color: hex(o.color, T[7]), lay: cleanLay(o.lay, ids, null) }; }),
+      zones: arr(p.zones).map(z => ({ id: str(z?.id, 60) || uid(), name: str(z?.name, 60) || 'Вставка', surf: ['floor', ...Plan.SURF].includes(z?.surf) ? z.surf : 'floor', x: num(z?.x, 0), y: num(z?.y, 0), w: num(z?.w, 60), h: num(z?.h, 60), lay: cleanLay(z?.lay, ids, ids[0]) }))
+    }
+  };
+}
 const cleanSet = s => ({ depositPercent: Math.min(100, num(s?.depositPercent, 30)), modPercent: { small: num(s?.modPercent?.small, 5), geo: num(s?.modPercent?.geo, 5) }, master: str(s?.master, 100), phone: str(s?.phone, 40), stages: Array.isArray(s?.stages) && s.stages.length ? s.stages.map(x => str(x, 40)).filter(Boolean) : ['Замер', 'Монтаж', 'Завершена'], lastBackup: num(s?.lastBackup, 0) });
 function cleanProject(x) {
-  const d = x?.dimensions || {}, now = Date.now();
+  const now = Date.now(), cs = cleanCats(x?.cats);
+  const tiles = (Array.isArray(x?.tiles) && x.tiles.length ? x.tiles : [{ name: 'Плитка 1' }]).map(newTile), ids = tiles.map(t => t.id);
+  // Сметы из прошлой версии: размеры лежали прямо в смете, превращаем их в первое помещение
+  const rooms = (Array.isArray(x?.rooms) && x.rooms.length ? x.rooms : [{ name: 'Помещение 1', dimensions: x?.dimensions, openings: x?.openings, floorManual: x?.floorManual, wallManual: x?.wallManual }]).map(m => cleanRoom(m, ids));
   return recalc({
     id: str(x?.id, 60) || uid(), createdAt: num(x?.createdAt, now), updatedAt: num(x?.updatedAt, now), date: /^\d{4}-\d\d-\d\d$/.test(x?.date) ? x.date : today(),
     clientName: str(x?.clientName, 200), clientAddress: str(x?.clientAddress, 300), clientPhone: str(x?.clientPhone, 40), notes: str(x?.notes, 5000), stage: str(x?.stage, 40) || 'Замер',
-    dimensions: { mode: d.mode === 'four' ? 'four' : 'box', length: num(d.length), width: num(d.width), height: num(d.height), walls: [0, 1, 2, 3].map(i => num(d.walls?.[i])) },
-    floorManual: num(x?.floorManual), wallManual: num(x?.wallManual),
-    openings: (Array.isArray(x?.openings) ? x.openings : []).map(o => ({ w: num(o?.w), h: num(o?.h), n: num(o?.n, 1) })),
-    items: (Array.isArray(x?.items) ? x.items : []).map(i => ({ id: str(i?.id, 60) || uid(), priceId: str(i?.priceId, 60), category: CATS.some(c => c.id === i?.category) ? i.category : 'extra', name: str(i?.name, 200) || 'Работа', unit: UNITS.includes(i?.unit) ? i.unit : 'шт', quantity: num(i?.quantity), src: ['floor', 'wall'].includes(i?.src) ? i.src : null, basePrice: num(i?.basePrice), customPrice: !!i?.customPrice, mod: !!i?.mod, modifiers: { small: !!i?.modifiers?.small, geo: !!i?.modifiers?.geo } })),
+    rooms, tiles, reserve: num(x?.reserve, 10), minCut: num(x?.minCut, 10), cats: cs,
+    items: (Array.isArray(x?.items) ? x.items : []).map(i => ({ id: str(i?.id, 60) || uid(), roomId: rooms.some(m => m.id === i?.roomId) ? i.roomId : rooms[0].id, priceId: str(i?.priceId, 60), category: cs.some(c => c.id === i?.category) ? i.category : cs.at(-1).id, name: str(i?.name, 200) || 'Работа', unit: cleanUnit(i?.unit), quantity: num(i?.quantity), src: ['floor', 'wall'].includes(i?.src) ? i.src : null, basePrice: num(i?.basePrice), customPrice: !!i?.customPrice, mod: !!i?.mod, modifiers: { small: !!i?.modifiers?.small, geo: !!i?.modifiers?.geo } })),
     modPercent: { small: num(x?.modPercent?.small, 5), geo: num(x?.modPercent?.geo, 5) }, depositPercent: Math.min(100, num(x?.depositPercent, 30)),
-    prices: (Array.isArray(x?.prices) ? x.prices : defPrices()).map(cleanPrice), contract: x?.contract?.name ? { name: str(x.contract.name, 200) } : null
+    prices: (Array.isArray(x?.prices) ? x.prices : defPrices()).map(cleanPrice(cs)), contract: x?.contract?.name ? { name: str(x.contract.name, 200) } : null
   });
 }
-const cleanDb = d => ({ version: 1, projects: (Array.isArray(d?.projects) ? d.projects : []).map(cleanProject), prices: (Array.isArray(d?.prices) ? d.prices : defPrices()).map(cleanPrice), settings: cleanSet(d?.settings) });
+const cleanDb = d => { const cs = cleanCats(d?.cats); return { version: 2, cats: cs, projects: (Array.isArray(d?.projects) ? d.projects : []).map(cleanProject), prices: (Array.isArray(d?.prices) ? d.prices : defPrices()).map(cleanPrice(cs)), settings: cleanSet(d?.settings) }; };
 let db;
 function loadDb() {
   const raw = lsGet(KEY); let d = null;
@@ -329,17 +377,19 @@ const files = (mode, fn) => new Promise((ok, no) => {
 });
 
 /* ───────── Состояние ───────── */
-let tab = 'home', cur = null, step = 'obj', dirty = false, doc = false, isNew = false;
+let tab = 'home', cur = null, step = 'obj', dirty = false, doc = false, isNew = false, ri = 0, sel = 'floor', flat = false, actObj = null;
+const R = () => cur.rooms[ri = Math.min(ri, cur.rooms.length - 1)];
 let q = '', fStage = '', sort = 'upd', draftT;
-const newProject = () => cleanProject({ prices: clone(db.prices), modPercent: db.settings.modPercent, depositPercent: db.settings.depositPercent, stage: db.settings.stages[0] });
-const makeItem = (pr, cat) => {
-  const src = pr.unit === 'м²' ? CATS.find(c => c.id === cat).src : null;
-  return { id: uid(), priceId: pr.id, category: cat, name: pr.name, unit: pr.unit, quantity: pr.unit === 'шт' ? 1 : null, src, basePrice: pr.price, customPrice: false, mod: pr.mod, modifiers: { small: false, geo: false } };
+const newProject = () => cleanProject({ cats: clone(db.cats), prices: clone(db.prices), modPercent: db.settings.modPercent, depositPercent: db.settings.depositPercent, stage: db.settings.stages[0] });
+const makeItem = (pr, cat, room, qty) => {
+  if (cur && !cur.cats.some(c => c.id === cat)) cur.cats.push(clone(catBy(cat)));
+  const src = pr.unit === 'м²' && qty == null ? catBy(cat).src : null;
+  return { id: uid(), roomId: room.id, priceId: pr.id, category: cat, name: pr.name, unit: pr.unit, quantity: qty ?? (pr.unit === 'шт' ? 1 : null), src, basePrice: pr.price, customPrice: false, mod: pr.mod, modifiers: { small: false, geo: false } };
 };
 const writeDraft = () => { clearTimeout(draftT); if (cur && dirty) lsSet(DRAFT, JSON.stringify({ isNew, step, p: cur })); };
-const touch = () => { dirty = true; recalc(cur); live(); clearTimeout(draftT); draftT = setTimeout(writeDraft, 300); };
+const touch = () => { dirty = true; recalc(cur); live(); if (step === 'plan') planSoon(); clearTimeout(draftT); draftT = setTimeout(writeDraft, 300); };
 const closeEditor = () => { clearTimeout(draftT); lsSet(DRAFT, null); cur = null; dirty = doc = false; tab = 'home'; render(); scrollTo(0, 0); };
-const open = (p, s = 'obj', fresh = false) => { cur = clone(p); recalc(cur); isNew = fresh; dirty = false; doc = false; step = s; render(); scrollTo(0, 0); };
+const open = (p, s = 'obj', fresh = false) => { cur = clone(p); recalc(cur); isNew = fresh; dirty = false; doc = false; step = s; ri = 0; sel = 'floor'; actObj = null; render(); scrollTo(0, 0); };
 function save(quiet) {
   if (!cur.clientName.trim()) { step = 'obj'; doc = false; render(); const e = $('#clientName'); e.classList.add('bad'); e.focus(); toast('Укажите имя заказчика, чтобы сохранить смету'); return false; }
   cur.updatedAt = Date.now(); recalc(cur);
@@ -395,69 +445,73 @@ function listObjs() {
 }
 
 /* Редактор */
-const STEPS = [['obj', 'Объект'], ['size', 'Размеры'], ['work', 'Работы'], ['sum', 'Итог']];
+const STEPS = [['obj', 'Объект'], ['size', 'Размеры'], ['work', 'Работы'], ['plan', 'Раскладка'], ['sum', 'Итог']];
 function viewEdit() {
   $('#head').innerHTML = `<div class="row"><button class="ib" data-a="back" aria-label="Назад к объектам">${ic('back')}</button><span class="ttl">${esc(cur.clientName) || 'Новая смета'}</span></div>
     <div class="steps">${STEPS.map(([k, t]) => `<button data-a="step" data-v="${k}"${k === step ? ' aria-current="step"' : ''}>${t}</button>`).join('')}</div>`;
   $('#bar').innerHTML = `<div class="wrap"><div><span class="mute sm">Итого</span><b class="big num" data-l="total"></b></div><button class="btn go" data-a="save">Сохранить</button></div>`;
-  $('#view').innerHTML = `<div class="narrow st">${({ obj: vObj, size: vSize, work: vWork, sum: vSum })[step]()}</div>`;
-  live();
+  $('#view').innerHTML = `<div class="narrow st">${({ obj: vObj, size: vSize, work: vWork, plan: vPlan, sum: vSum })[step]()}</div>`;
+  live(); $('.steps [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); if (step === 'plan') planDraw();
 }
 const fld = (k, label, attrs = '') => `<label class="f">${label}<input class="in" id="${k}" data-f="${k}" value="${esc(cur[k])}" ${attrs}></label>`;
 const nfld = (path, label, v, ph = '0') => `<label class="f">${label}<input class="in num" id="${path.replace(/\W/g, '-')}" data-n="${path}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${val(v)}"></label>`;
 const next = (s, t) => `<button class="btn dk w" data-a="step" data-v="${s}">${t}</button>`;
 
 const vObj = () => `<section class="card st"><h2>Заказчик</h2>${fld('clientName', 'Имя', 'placeholder="Иван Иванов" autocomplete="off"')}${fld('clientAddress', 'Адрес', 'placeholder="Улица, дом, квартира" autocomplete="off"')}${fld('clientPhone', 'Телефон (необязательно)', 'type="tel" autocomplete="off"')}
-  <div class="g2"><label class="f">Стадия<select class="in" id="stage" data-f="stage">${stageOpts(cur.stage)}</select></label>${fld('date', 'Дата сметы', 'type="date"')}</div>
+  <div class="g2"><label class="f">Стадия<select class="in" id="stage" data-f="stage">${stageOpts(cur.stage)}</select></label>${fld('date', 'Дата составления', 'type="date"')}</div>
   <label class="f">Комментарий для себя (клиент не увидит)<textarea class="in" id="notes" data-f="notes">${esc(cur.notes)}</textarea></label></section>
   ${DEMO ? '' : `<section class="card st"><h2>Договор</h2>${cur.contract ? `<p style="overflow-wrap:anywhere"><b>${esc(cur.contract.name)}</b></p><div class="g2"><button class="btn" data-a="copen">Открыть</button><button class="btn no" data-a="cdel">Удалить</button></div>` : `<p class="mute sm">Файл хранится только на этом устройстве.</p><button class="btn ln" data-a="cadd">Прикрепить файл</button>`}</section>`}
   ${next('size', 'Дальше: размеры')}`;
 
-const areaBox = (k, title, o) => { const man = cur[k + 'Manual'] != null; return `<div class="area${o ? ' o' : ''}"><div class="row sp"><h3>${title}</h3><button class="lk" data-a="man" data-v="${k}">${man ? 'Вернуть авторасчёт' : 'Изменить'}</button></div>
-  <b class="big num" data-l="${k}Area"></b><p class="sm mute" data-l="${k}Exp"></p>${man ? `<div style="margin-top:8px">${nfld(k + 'Manual', 'Площадь вручную, м²', cur[k + 'Manual'])}</div>` : ''}</div>`; };
-const vSize = () => { const d = cur.dimensions; return `<section class="card st"><h2>Помещение</h2><div class="g3">${nfld('dimensions.length', 'Длина, м', d.length, '2')}${nfld('dimensions.width', 'Ширина, м', d.width, '1,8')}${nfld('dimensions.height', 'Высота, м', d.height, '2,7')}</div>
+const roomBar = () => `<div class="chips" role="group" aria-label="Помещения">${cur.rooms.map((m, i) => `<button class="chip" data-a="room" data-v="${i}" aria-pressed="${i === ri}">${esc(m.name)}</button>`).join('')}<button class="chip" data-a="radd">+ Помещение</button></div>`;
+const areaBox = (k, title, o) => { const m = R(), man = m[k + 'Manual'] != null; return `<div class="area${o ? ' o' : ''}"><div class="row sp"><h3>${title}</h3><button class="lk" data-a="man" data-v="${k}">${man ? 'Вернуть авторасчёт' : 'Изменить'}</button></div>
+  <b class="big num" data-l="${k}Area"></b><p class="sm mute" data-l="${k}Exp"></p>${man ? `<div style="margin-top:8px">${nfld(`rooms.${ri}.${k}Manual`, 'Площадь вручную, м²', m[k + 'Manual'])}</div>` : ''}</div>`; };
+const dimFields = () => { const d = R().dimensions, p = `rooms.${ri}.dimensions.`; return `<div class="g3">${nfld(p + 'length', 'Длина, м', d.length, '2')}${nfld(p + 'width', 'Ширина, м', d.width, '1,8')}${nfld(p + 'height', 'Высота, м', d.height, '2,7')}</div>`; };
+const vSize = () => { const m = R(), d = m.dimensions, p = `rooms.${ri}.`; return `${roomBar()}<section class="card st"><label class="f">Название помещения<input class="in" id="roomName" data-rn value="${esc(m.name)}" autocomplete="off"></label>${dimFields()}
   <div class="seg"><button data-a="mode" data-v="box" aria-pressed="${d.mode === 'box'}">Прямоугольное</button><button data-a="mode" data-v="four" aria-pressed="${d.mode === 'four'}">4 разные стены</button></div>
-  ${d.mode === 'four' ? `<div class="g2 g4">${d.walls.map((w, i) => nfld('dimensions.walls.' + i, `Стена ${i + 1}, м`, w)).join('')}</div>` : ''}${areaBox('floor', 'Площадь пола')}</section>
-  <section class="card st"><h2>Проёмы</h2>${cur.openings.map((o, i) => `<div class="row" style="align-items:end"><div class="g3" style="flex:1;gap:8px">${nfld(`openings.${i}.w`, 'Ширина, м', o.w)}${nfld(`openings.${i}.h`, 'Высота, м', o.h)}${nfld(`openings.${i}.n`, 'Кол-во', o.n)}</div><button class="ib" data-a="odel" data-v="${i}" aria-label="Удалить проём">${ic('x')}</button></div>`).join('') || '<p class="mute sm">Площадь дверей и окон вычитается из стен.</p>'}
-  <div class="g2"><button class="btn ln" data-a="oadd" data-v="door">+ Дверь 0,8×2</button><button class="btn ln" data-a="oadd">+ Другой</button></div>${areaBox('wall', 'Площадь стен', 1)}</section>${next('work', 'Дальше: работы')}`; };
+  ${d.mode === 'four' ? `<div class="g2 g4">${d.walls.map((w, i) => nfld(p + 'dimensions.walls.' + i, `Стена ${i + 1}, м`, w)).join('')}</div>` : ''}${areaBox('floor', 'Площадь пола')}</section>
+  <section class="card st"><h2>Проёмы</h2>${m.openings.map((o, i) => `<div class="row" style="align-items:end"><div class="g3" style="flex:1;gap:8px">${nfld(`${p}openings.${i}.w`, 'Ширина, м', o.w)}${nfld(`${p}openings.${i}.h`, 'Высота, м', o.h)}${nfld(`${p}openings.${i}.n`, 'Кол-во', o.n)}</div><button class="ib" data-a="odel" data-v="${i}" aria-label="Удалить проём">${ic('x')}</button></div>`).join('') || '<p class="mute sm">Площадь дверей и окон вычитается из стен.</p>'}
+  <div class="g2"><button class="btn ln" data-a="oadd" data-v="door">+ Дверь 0,8×2</button><button class="btn ln" data-a="oadd">+ Другой</button></div>${areaBox('wall', 'Площадь стен', 1)}</section>
+  <div class="g2"><button class="btn ln" data-a="rdup">Дублировать</button>${cur.rooms.length > 1 ? '<button class="btn no" data-a="rdel">Удалить</button>' : '<button class="btn ln" data-a="radd">+ Помещение</button>'}</div>${next('work', 'Дальше: работы')}`; };
 
+const mine = () => cur.items.filter(i => i.roomId === R().id);
 const vWork = () => {
-  const mods = cur.items.some(i => i.mod);
-  return `${cur.items.length ? '' : `<section class="card st"><h2>С чего начать</h2><p class="mute">Набор «Санузел» сразу добавит грунтование, гидроизоляцию пола, укладку и затирку на пол и стены. Лишнее можно убрать.</p><button class="btn go" data-a="kit">Добавить набор «Санузел»</button></section>`}
-  ${CATS.map(c => { const its = cur.items.filter(i => i.category === c.id); return `<section class="card sec"><div class="hd"><h2>${c.name}</h2>${its.length ? `<b class="num" data-l="cat-${c.id}"></b>` : ''}</div>${its.map(vItem).join('')}<button class="add" data-a="pick" data-v="${c.id}">${ic('plus')}Добавить работу</button></section>`; }).join('')}
-  ${mods ? `<section class="card st"><h2>Размер надбавок в этой смете</h2><div class="g2">${nfld('modPercent.small', 'Мелкий формат, %', cur.modPercent.small)}${nfld('modPercent.geo', 'Сложная геометрия, %', cur.modPercent.geo)}</div><p class="mute sm">Мелкий формат: плитка 30×60 см и меньше. Надбавки складываются.</p></section>` : ''}
-  <button class="btn ln w" data-a="reprice">Обновить цены по моим расценкам</button>${next('sum', 'Дальше: итог')}`;
+  const list = mine();
+  return `${roomBar()}${list.length ? '' : `<section class="card st"><h2>С чего начать</h2><p class="mute">Набор «Санузел» сразу добавит грунтование, гидроизоляцию пола, укладку и затирку на пол и стены. Лишнее можно убрать.</p><button class="btn go" data-a="kit">Добавить набор «Санузел»</button></section>`}
+  ${cats().map(c => { const its = list.filter(i => i.category === c.id); return `<section class="card sec"><div class="hd"><h2>${esc(c.name)}</h2>${its.length ? `<b class="num" data-l="cat-${esc(c.id)}"></b>` : ''}</div>${its.map(vItem).join('')}<button class="add" data-a="pick" data-v="${esc(c.id)}">${ic('plus')}Добавить работу</button></section>`; }).join('')}
+  <div class="g2"><button class="btn" data-a="own" data-v="">+ Своя услуга</button><button class="btn" data-a="catnew">+ Свой раздел</button></div>
+  ${cur.items.some(i => i.mod) ? `<section class="card st"><h2>Размер надбавок в этой смете</h2><div class="g2">${nfld('modPercent.small', 'Мелкий формат, %', cur.modPercent.small)}${nfld('modPercent.geo', 'Сложная геометрия, %', cur.modPercent.geo)}</div><p class="mute sm">Мелкий формат: плитка 30×60 см и меньше. Надбавки складываются.</p></section>` : ''}
+  <button class="btn ln w" data-a="reprice">Обновить цены по моим расценкам</button>${next('plan', 'Дальше: раскладка')}`;
 };
 const vItem = it => {
-  const tray = /^tray_[sl]$/.test(it.priceId), src = it.unit === 'м²' ? CATS.find(c => c.id === it.category).src : null;
+  const tray = /^tray_[sl]$/.test(it.priceId);
   return `<div class="it"><div class="row" style="align-items:flex-start"><span class="nm" style="padding-top:11px">${esc(it.name)}</span><button class="ib" data-a="idel" data-v="${esc(it.id)}" aria-label="Удалить работу">${ic('del')}</button></div>
   ${tray ? `<div class="seg" style="margin-bottom:10px"><button data-a="tray" data-v="${esc(it.id)}" data-w="tray_s" aria-pressed="${it.priceId === 'tray_s'}">До 0,8 м²</button><button data-a="tray" data-v="${esc(it.id)}" data-w="tray_l" aria-pressed="${it.priceId === 'tray_l'}">Более 0,8 м²</button></div>` : ''}
-  <div class="calc"><label class="f">Количество, ${it.unit}<input class="in num" id="q-${esc(it.id)}" data-q="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${val(it.quantity)}"></label><span>×</span>
+  <div class="calc"><label class="f">Количество, ${esc(it.unit)}<input class="in num" id="q-${esc(it.id)}" data-q="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="0" value="${val(it.quantity)}"></label><span>×</span>
   <label class="f">Цена, ₽<input class="in num" id="p-${esc(it.id)}" data-p="${esc(it.id)}" inputmode="decimal" autocomplete="off" placeholder="цена" value="${val(it.basePrice)}"></label></div>
+  ${it.unit === 'м²' ? `<div class="seg" style="margin-top:8px">${[['floor', 'Пол'], ['wall', 'Стены']].map(([k, t]) => `<button data-a="src" data-v="${esc(it.id)}" data-w="${k}">${t} <span data-l="src-${k}"></span></button>`).join('')}</div>` : ''}
   ${it.mod ? `<div class="chips" style="margin-top:10px;flex-wrap:wrap">${Object.entries(MODS).map(([k, t]) => `<button class="chip o" data-a="mod" data-v="${esc(it.id)}" data-w="${k}" aria-pressed="${it.modifiers[k]}">${t} +<span data-l="pct-${k}"></span>%</button>`).join('')}</div>` : ''}
-  <div class="res"><span class="sm mute" data-l="exp-${esc(it.id)}"></span><b class="big num" data-l="it-${esc(it.id)}"></b></div>
-  ${src ? `<button class="lk" data-a="link" data-v="${esc(it.id)}" data-l="link-${esc(it.id)}"></button>` : ''}</div>`;
+  <div class="res"><span class="sm mute" data-l="exp-${esc(it.id)}"></span><b class="big num" data-l="it-${esc(it.id)}"></b></div></div>`;
 };
 const problems = () => cur.items.filter(i => !i.quantity || i.basePrice == null);
 const vSum = () => { const bad = problems(); return `<section class="dark total"><div class="gauge"><svg viewBox="0 0 330 262" aria-hidden="true" id="ticks"></svg><div><span class="sm">Итого</span><b class="big num" data-l="total"></b><span class="pill" style="margin-top:8px"><span>Предоплата <span data-l="pct"></span>%</span></span></div></div><div class="two"><div><span class="sm">Предоплата</span><b class="big num" data-l="deposit"></b></div><div><span class="sm">Остаток</span><b class="big num" data-l="rest"></b></div></div></section>
   ${bad.length ? `<p class="note">Не заполнено количество или цена: ${bad.map(i => esc(i.name)).join(', ')}. Работы без количества в смету клиента не попадут.</p>` : ''}
   <section class="card">${nfld('depositPercent', 'Предоплата, %', cur.depositPercent)}</section><button class="btn go w" data-a="doc">${ic('doc')}Смета для клиента</button>
-  <section class="card"><h2 style="margin-bottom:10px">Площадь</h2><div class="lr"><span>Пол</span><b class="num">${nf(cur.floorArea)} м²</b></div><div class="lr"><span>Стены</span><b class="num">${nf(cur.wallArea)} м²</b></div></section>
-  ${CATS.map(c => { const its = cur.items.filter(i => i.category === c.id); return its.length ? `<section class="card"><div class="row sp" style="margin-bottom:8px"><h2>${c.name}</h2><b class="num" data-l="cat-${c.id}"></b></div><div class="pb"><i style="width:${cur.total ? its.reduce((s, i) => s + i.total, 0) / cur.total * 100 : 0}%"></i></div>${its.map(i => `<div class="lr"><span>${esc(i.name)}<br><span class="sm mute" data-l="exp-${esc(i.id)}"></span></span><b class="num">${rub(i.total)}</b></div>`).join('')}</section>` : ''; }).join('') || '<p class="mute">Работы ещё не добавлены.</p>'}`; };
+  ${cur.rooms.map(m => { const all = cur.items.filter(i => i.roomId === m.id), sum = all.reduce((s, i) => s + i.total, 0); return `<section class="card">${cur.rooms.length > 1 ? `<div class="row sp" style="margin-bottom:8px"><h2>${esc(m.name)}</h2><b class="num">${rub(sum)}</b></div>` : '<h2 style="margin-bottom:10px">Площадь</h2>'}<div class="lr"><span>Пол</span><b class="num">${nf(m.floorArea)} м²</b></div><div class="lr"><span>Стены</span><b class="num">${nf(m.wallArea)} м²</b></div></section>
+  ${cats().map(c => { const its = all.filter(i => i.category === c.id), t = its.reduce((s, i) => s + i.total, 0); return its.length ? `<section class="card"><div class="row sp" style="margin-bottom:8px"><h2>${esc(c.name)}</h2><b class="num">${rub(t)}</b></div><div class="pb"><i style="width:${cur.total ? t / cur.total * 100 : 0}%"></i></div>${its.map(i => `<div class="lr"><span>${esc(i.name)}<br><span class="sm mute" data-l="exp-${esc(i.id)}"></span></span><b class="num">${rub(i.total)}</b></div>`).join('')}</section>` : ''; }).join('') || '<p class="mute">Работы ещё не добавлены.</p>'}`; }).join('')}`; };
 
 // Обновляет только цифры, не трогая поля ввода
 function live() {
   if (!cur) return;
-  const p = cur, m = { total: rub(p.total), deposit: rub(p.deposit), rest: rub(p.rest), pct: nf(p.depositPercent), 'pct-small': nf(p.modPercent.small), 'pct-geo': nf(p.modPercent.geo), floorArea: nf(p.floorArea) + ' м²', wallArea: nf(p.wallArea) + ' м²',
-    floorExp: `Авторасчёт: ${nf(p.dimensions.length)} × ${nf(p.dimensions.width)} = ${nf(p.floorAuto)} м²`,
-    wallExp: `Авторасчёт: ${nf(p.perimeter)} × ${nf(p.dimensions.height)} = ${nf(p.wallGross)} м²${p.openArea ? `, минус проёмы ${nf(p.openArea)} = ${nf(p.wallAuto)} м²` : ''}` };
-  for (const c of CATS) m['cat-' + c.id] = rub(p.items.filter(i => i.category === c.id).reduce((s, i) => s + i.total, 0));
+  const p = cur, a = R(), m = { total: rub(p.total), deposit: rub(p.deposit), rest: rub(p.rest), pct: nf(p.depositPercent), 'pct-small': nf(p.modPercent.small), 'pct-geo': nf(p.modPercent.geo), floorArea: nf(a.floorArea) + ' м²', wallArea: nf(a.wallArea) + ' м²', 'src-floor': nf(a.floorArea), 'src-wall': nf(a.wallArea),
+    floorExp: `Авторасчёт: ${nf(a.dimensions.length)} × ${nf(a.dimensions.width)} = ${nf(a.floorAuto)} м²`,
+    wallExp: `Авторасчёт: ${nf(a.perimeter)} × ${nf(a.dimensions.height)} = ${nf(a.wallGross)} м²${a.openArea ? `, минус проёмы ${nf(a.openArea)} = ${nf(a.wallAuto)} м²` : ''}` };
+  for (const c of cats()) m['cat-' + c.id] = rub(mine().filter(i => i.category === c.id).reduce((s, i) => s + i.total, 0));
+  document.querySelectorAll('[data-a=src]').forEach(b => b.setAttribute('aria-pressed', item(b.dataset.v)?.src === b.dataset.w));
   for (const i of p.items) {
     const on = i.mod ? Object.keys(MODS).filter(k => i.modifiers[k]) : [];
     m['it-' + i.id] = rub(i.total);
     m['exp-' + i.id] = i.basePrice == null ? 'Укажите цену' : (on.length ? `${rub(i.basePrice)}${on.map(k => ` + ${nf(p.modPercent[k])}%`).join('')} = ${rub(i.finalUnitPrice)}/${i.unit}. ` : '') + `${nf(i.quantity, 3)} ${i.unit} × ${rub(i.finalUnitPrice)}`;
-    const src = CATS.find(c => c.id === i.category).src;
-    m['link-' + i.id] = i.src ? `Берётся из площади ${src === 'floor' ? 'пола' : 'стен'}` : `Взять площадь ${src === 'floor' ? 'пола' : 'стен'}: ${nf(src === 'floor' ? p.floorArea : p.wallArea)} м²`;
     const qi = document.getElementById('q-' + i.id), pi = document.getElementById('p-' + i.id);
     if (qi) { qi.classList.toggle('bad', i.quantity == null); if (i.src && document.activeElement !== qi) qi.value = val(i.quantity); }
     if (pi) pi.classList.toggle('bad', i.basePrice == null);
@@ -471,42 +525,163 @@ function live() {
 function pickSheet(cat) {
   const known = new Set(cur.prices.map(x => x.id)), all = [...cur.prices, ...db.prices.filter(x => !known.has(x.id))].filter(x => x.cats.includes(cat));
   const s = $('#sheet'), top = s.scrollTop;
-  s.innerHTML = `<div class="hd"><h2>${CATS.find(c => c.id === cat).name}</h2><button class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div>
-  ${all.map(x => { const on = cur.items.some(i => i.priceId === x.id && i.category === cat); return `<button class="pick" data-a="pk" data-v="${esc(x.id)}" data-w="${cat}" aria-pressed="${on}"><span>${esc(x.name)}<small>${x.price == null ? 'цена не задана' : rub(x.price) + '/' + x.unit}${x.desc ? ', ' + esc(x.desc) : ''}</small></span><i>${ic(on ? 'ok' : 'plus')}</i></button>`; }).join('')}
-  <button class="add" data-a="own" data-v="${cat}">${ic('plus')}Добавить свою работу</button><div class="bt"><button class="btn dk w" data-a="close">Готово</button></div>`;
-  if (!s.open) s.showModal(); s.scrollTop = top;
+  s.innerHTML = `<div class="hd"><h2>${esc(catBy(cat).name)}</h2><button class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div>
+  ${all.map(x => { const on = mine().some(i => i.priceId === x.id && i.category === cat); return `<button class="pick" data-a="pk" data-v="${esc(x.id)}" data-w="${esc(cat)}" aria-pressed="${on}"><span>${esc(x.name)}<small>${x.price == null ? 'цена не задана' : rub(x.price) + '/' + esc(x.unit)}${x.desc ? ', ' + esc(x.desc) : ''}</small></span><i>${ic(on ? 'ok' : 'plus')}</i></button>`; }).join('')}
+  <button class="add" data-a="own" data-v="${esc(cat)}">${ic('plus')}Добавить свою работу</button><div class="bt"><button class="btn dk w" data-a="close">Готово</button></div>`;
+  G = null; if (!s.open) s.showModal(); s.scrollTop = top;
 }
-// Форма работы: для сметы (own) и для расценок
+// Форма услуги: для сметы (own) и для расценок
 function workForm({ item, cat, own }) {
-  const x = item || { name: '', unit: 'м²', price: null, cats: [cat || 'extra'], mod: false, desc: '' }, s = $('#sheet');
-  s.innerHTML = `<form class="fm"><div class="hd"><h2>${item ? 'Изменить работу' : 'Новая работа'}</h2><button type="button" class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd">
-  <label class="f">Название<input class="in" id="w-name" value="${esc(x.name)}" autocomplete="off"></label>
-  <label class="f">Раздел<select class="in" id="w-cat">${x.cats.length > 1 ? `<option value="">Несколько: ${x.cats.map(c => CATS.find(k => k.id === c).name).join('; ')}</option>` : ''}${CATS.map(c => `<option value="${c.id}"${x.cats.length === 1 && x.cats[0] === c.id ? ' selected' : ''}>${c.name}</option>`).join('')}</select></label>
-  <div><span class="sm mute" style="font-weight:600">Единица измерения</span><div class="seg" id="w-unit" style="margin-top:5px">${UNITS.map(u => `<button type="button" data-a="unit" data-v="${u}" aria-pressed="${u === x.unit}">${u}</button>`).join('')}</div></div>
-  <label class="f">Цена за единицу, ₽<input class="in num" id="w-price" inputmode="decimal" value="${val(x.price)}" autocomplete="off"></label>
+  const cs = cats(), x = item || { name: '', unit: 'м²', price: null, cats: [cat || cs.at(-1).id], mod: false, desc: '' }, s = $('#sheet'); G = null;
+  s.innerHTML = `<form class="fm"><div class="hd"><h2>${item ? 'Изменить услугу' : 'Новая услуга'}</h2><button type="button" class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd">
+  <label class="f">Название<input class="in" id="w-name" value="${esc(x.name)}" placeholder="Например, укладка мозаики" autocomplete="off"></label>
+  <label class="f">Раздел<select class="in" id="w-cat">${x.cats.length > 1 ? `<option value="">Несколько: ${x.cats.map(c => esc(catBy(c).name)).join('; ')}</option>` : ''}${cs.map(c => `<option value="${esc(c.id)}"${x.cats.length === 1 && x.cats[0] === c.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}<option value="+">+ Новый раздел</option></select></label>
+  <label class="f" id="w-ncl" hidden>Название нового раздела<input class="in" id="w-newcat" placeholder="Например, шпаклёвка" autocomplete="off"></label>
+  <div><label class="f">Единица измерения<input class="in" id="w-unit" value="${esc(x.unit)}" maxlength="14" autocomplete="off" placeholder="Впишите свою или выберите"></label><div class="chips" style="margin:8px 0 0;padding:0;flex-wrap:wrap">${units().map(u => `<button type="button" class="chip o" data-a="unit" data-v="${esc(u)}" aria-pressed="${u === x.unit}">${esc(u)}</button>`).join('')}</div></div>
+  <div class="${own ? 'g2' : ''}"><label class="f">Цена за единицу, ₽<input class="in num" id="w-price" inputmode="decimal" value="${val(x.price)}" autocomplete="off"></label>${own ? '<label class="f">Количество<input class="in num" id="w-qty" inputmode="decimal" autocomplete="off" placeholder="0"></label>' : ''}</div>
   <label class="f">Описание (необязательно)<input class="in" id="w-desc" value="${esc(x.desc)}" autocomplete="off"></label>
   <label class="row" style="min-height:44px"><input type="checkbox" id="w-mod" style="width:24px;height:24px;accent-color:var(--green)"${x.mod ? ' checked' : ''}><span>Можно включать надбавки за мелкий формат и геометрию</span></label>
   ${own ? `<label class="row" style="min-height:44px"><input type="checkbox" id="w-keep" checked style="width:24px;height:24px;accent-color:var(--green)"><span>Сохранить в «Мои расценки»</span></label>` : ''}
-  <button class="btn go w">${own ? 'Добавить в смету' : 'Сохранить'}</button>${item ? `<button type="button" class="btn no w" data-a="wdel" data-v="${esc(item.id)}">Удалить работу</button>` : ''}</div></form>`;
+  <button class="btn go w">${own ? 'Добавить в смету' : 'Сохранить'}</button>${item ? `<button type="button" class="btn no w" data-a="wdel" data-v="${esc(item.id)}">Удалить услугу</button>` : ''}</div></form>`;
   if (!s.open) s.showModal(); s.scrollTop = 0;
+  $('#w-cat').onchange = e => { $('#w-ncl').hidden = e.target.value !== '+'; if (e.target.value === '+') $('#w-newcat').focus(); };
   s.querySelector('form').onsubmit = e => {
     e.preventDefault();
-    const name = $('#w-name').value.trim(), price = parse($('#w-price').value);
-    if (!name) { $('#w-name').classList.add('bad'); $('#w-name').focus(); return toast('Введите название работы'); }
-    if (price == null) { $('#w-price').classList.add('bad'); $('#w-price').focus(); return toast('Введите цену, можно 0'); }
-    const c = $('#w-cat').value, v = { id: item?.id || uid(), name, price, unit: $('#w-unit [aria-pressed=true]').dataset.v, desc: $('#w-desc').value.trim(), mod: $('#w-mod').checked, cats: c ? [c] : x.cats };
+    const need = (id, t) => { $(id).classList.add('bad'); $(id).focus(); toast(t); };
+    const name = $('#w-name').value.trim(), price = parse($('#w-price').value), unit = $('#w-unit').value.trim(), nc = $('#w-newcat').value.trim();
+    let c = $('#w-cat').value;
+    if (!name) return need('#w-name', 'Введите название услуги');
+    if (c === '+' && !nc) return need('#w-newcat', 'Введите название раздела');
+    if (!unit) return need('#w-unit', 'Введите единицу измерения');
+    if (price == null) return need('#w-price', 'Введите цену, можно 0');
+    if (c === '+') { const k = { id: uid(), name: nc, src: null }; db.cats.push(k); c = k.id; saveDb(); }
+    const v = { id: item?.id || uid(), name, price, unit, desc: $('#w-desc').value.trim(), mod: $('#w-mod').checked, cats: c ? [c] : x.cats };
     if (own) {
       cur.prices.push(clone(v)); if ($('#w-keep').checked) { db.prices.push(clone(v)); saveDb(); }
-      cur.items.push(makeItem(v, c)); s.close(); touch(); render();
+      const it = makeItem(v, c, R(), parse($('#w-qty').value)); if (parse($('#w-qty').value) == null && it.src) { it.src = null; } cur.items.push(it);
+      s.close(); touch(); render(); document.getElementById('q-' + it.id)?.scrollIntoView({ block: 'center' });
     } else { const i = db.prices.findIndex(z => z.id === v.id); i < 0 ? db.prices.push(v) : db.prices[i] = v; saveDb(); s.close(); render(); toast('Расценка сохранена'); }
   };
 }
+function catForm(c) {
+  const s = $('#sheet'); G = null;
+  s.innerHTML = `<form><div class="hd"><h2>${c ? 'Изменить раздел' : 'Новый раздел'}</h2><button type="button" class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd"><label class="f">Название<input class="in" id="c-name" value="${esc(c?.name)}" placeholder="Например, шпаклёвка" autocomplete="off"></label>
+  <label class="f">Для работ в м² сразу подставлять<select class="in" id="c-src">${[['', 'Ничего, впишу сам'], ['wall', 'Площадь стен'], ['floor', 'Площадь пола']].map(([v, t]) => `<option value="${v}"${(c?.src || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+  <button class="btn go w">Сохранить</button>${c && db.cats.length > 1 ? `<button type="button" class="btn no w" data-a="catdel" data-v="${esc(c.id)}">Удалить раздел</button>` : ''}</div></form>`;
+  if (!s.open) s.showModal(); $('#c-name').focus();
+  s.querySelector('form').onsubmit = e => {
+    e.preventDefault(); const name = $('#c-name').value.trim(), src = $('#c-src').value || null;
+    if (!name) { $('#c-name').classList.add('bad'); return toast('Введите название раздела'); }
+    if (c) Object.assign(c, { name, src }); else { const k = { id: uid(), name, src }; db.cats.push(k); if (cur) { cur.cats.push(clone(k)); touch(); } }
+    saveDb(); s.close(); render(); toast(c ? 'Раздел сохранён' : 'Раздел добавлен. Теперь добавьте в него услуги.');
+  };
+}
+
+/* ───────── Раскладка плитки ───────── */
+const makeObj = (type, o) => { const T = Plan.TYPES[type]; return { id: uid(), type, name: T[0], w: T[1], d: T[2], h: T[3], elev: T[4], wall: 0, off: 0, dist: 0, cut: !!T[5], color: T[7], lay: Plan.newLay(null), ...o }; };
+const tileSize = t => `${Plan.fmt(t.w)}×${Plan.fmt(t.h)}`;
+const layOf = () => { const P = R().plan; return sel[1] === ':' ? P[sel[0] === 'z' ? 'zones' : 'objects'].find(o => o.id === sel.slice(2))?.lay : P.lays[sel]; };
+let plan = null, pQ = 0, d2 = null;
+const planSoon = () => { cancelAnimationFrame(pQ); pQ = requestAnimationFrame(planDraw); };
+Plan.setOnImg(() => cur && step === 'plan' && planSoon());
+const swatch = t => `<i class="sw" style="background:${t.img ? `url(${t.img}) center/cover` : t.color}"></i>`;
+const tileOpts = v => `<option value="-"${v == null ? ' selected' : ''}>Без плитки</option>${cur.tiles.map(t => `<option value="${esc(t.id)}"${t.id === v ? ' selected' : ''}>${esc(t.name)}, ${tileSize(t)}</option>`).join('')}`;
+const stepper = (k, label, v) => `<div><span class="sm mute" style="font-weight:600">${label}</span><div class="stp"><button class="ib" data-a="nudge" data-v="${k}" data-w="-1" aria-label="${label}: меньше">−</button><input class="in num" id="lay-${k}" data-ln="${k}" inputmode="decimal" autocomplete="off" aria-label="${label}" value="${val(v)}"><button class="ib" data-a="nudge" data-v="${k}" data-w="1" aria-label="${label}: больше">+</button></div></div>`;
+const li = (a, v, name, sub, lead = '') => `<button class="li" data-a="${a}" data-v="${esc(v)}">${lead}<span>${esc(name)}<small>${esc(sub)}</small></span>${ic('pen')}</button>`;
+const WN = i => 'стена ' + (i + 1);
+function vPlan() {
+  const m = R(), b = plan = Plan.build(m, cur);
+  if (!b.ok) return `${roomBar()}<section class="card st"><h2>Впишите размеры помещения</h2>${dimFields()}<p class="mute sm">После этого появится 3D-модель с сеткой плитки.</p></section>`;
+  if (!layOf()) sel = 'floor';
+  const l = layOf(), t = cur.tiles.find(x => x.id === l.tile), tabs = b.surfs.filter(s => !s.side);
+  return `${roomBar()}<section class="card pvb" id="pvb"><div class="row"><div class="seg" style="flex:1"><button data-a="flat" data-v="" aria-pressed="${!flat}">3D</button><button data-a="flat" data-v="1" aria-pressed="${flat}">Развёртка</button></div><button class="ib" data-a="shot" aria-label="Сохранить картинку">${ic('save')}</button><button class="ib" data-a="full" aria-label="На весь экран"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div class="pv${flat ? ' flat' : ''}" id="pv"></div><div class="st" style="gap:8px"><div class="chips">${tabs.map(s => `<button class="chip" data-a="surf" data-v="${esc(s.id)}" aria-pressed="${s.id === sel}">${esc(s.name)}</button>`).join('')}</div><p class="hint">${flat ? 'Предметы можно двигать пальцем. Цифры на плитке: размер подрезки в см.' : 'Крутите пальцем, двумя приближайте. Нажмите на стену или предмет, чтобы выбрать.'}</p></div></section>
+  <div id="pwarn"></div>
+  <section class="card st"><div class="row sp"><h2>${esc(tabs.find(s => s.id === sel)?.name || 'Поверхность')}</h2>${sel[1] === ':' ? `<button class="lk" data-a="${sel[0] === 'z' ? 'zedit' : 'oedit'}" data-v="${esc(sel.slice(2))}">Размеры и место</button>` : ''}</div>
+    <label class="f">Плитка<select class="in" id="lay-tile" data-lt="1">${tileOpts(l.tile)}</select></label>
+    ${t ? `<div id="pedge"></div><button class="btn go w" data-a="fit">Подобрать без узких подрезок</button>
+    <div class="g3" style="gap:8px">${[['corner', 'От угла'], ['tile', 'Плитка в центре'], ['joint', 'Шов в центре']].map(([k, n]) => `<button class="btn ln" style="padding:8px 4px;font-size:14px;line-height:1.2" data-a="align" data-v="${k}">${n}</button>`).join('')}</div>
+    <div class="g2">${stepper('ox', 'Сдвиг вбок, см', l.ox)}${stepper('oy', b.surfs.find(s => s.id === sel)?.wall ? 'Сдвиг вверх, см' : 'Сдвиг вглубь, см', l.oy)}</div>
+    <div class="seg">${[['grid', 'Шов в шов'], ['half', 'Сдвиг ½'], ['third', 'Сдвиг ⅓']].map(([k, n]) => `<button data-a="pat" data-v="${k}" aria-pressed="${l.pat === k}">${n}</button>`).join('')}</div>
+    ${t.w !== t.h ? `<div class="seg"><button data-a="rot" data-v="" aria-pressed="${!l.rot}">${tileSize(t)}</button><button data-a="rot" data-v="1" aria-pressed="${l.rot}">Повернуть: ${Plan.fmt(t.h)}×${Plan.fmt(t.w)}</button></div>` : ''}
+    ${sel[0] === 'w' ? `<label class="f">Плитка до высоты, см<input class="in num" id="lay-top" data-ln="top" inputmode="decimal" autocomplete="off" placeholder="до потолка" value="${val(l.top)}"></label><button class="btn ln" data-a="same">Сделать так на всех стенах</button>` : ''}` : ''}</section>
+  <section class="dark" id="pcount"></section>
+  <section class="card st"><h2>Плитка</h2>${cur.tiles.map(t => li('tedit', t.id, t.name, `${tileSize(t)} см, шов ${Plan.fmt(t.j)} мм`, swatch(t))).join('')}<button class="btn" data-a="tadd">+ Другая плитка</button><div class="g2">${nfld('reserve', 'Запас, %', cur.reserve)}${nfld('minCut', 'Узкая подрезка, меньше см', cur.minCut)}</div></section>
+  <section class="card st"><h2>Предметы</h2>${m.plan.objects.map(o => li('oedit', o.id, o.name, `${Plan.fmt(o.w)}×${Plan.fmt(o.d)}×${Plan.fmt(o.h)} см, ${WN(o.wall)}`)).join('')}<div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${Object.entries(Plan.TYPES).map(([k, T]) => `<button class="chip o" data-a="onew" data-v="${k}">+ ${T[0]}</button>`).join('')}</div></section>
+  <section class="card st"><h2>Двери и окна</h2>${m.openings.map((o, i) => li('pedit', i, (o.y > 0 ? 'Окно ' : 'Проём ') + `${Plan.fmt((o.w || 0) * 100)}×${Plan.fmt((o.h || 0) * 100)} см`, WN(o.wall) + (o.n > 1 ? `, ${o.n} шт` : ''))).join('')}<div class="g2"><button class="btn ln" data-a="padd" data-v="door">+ Дверь</button><button class="btn ln" data-a="padd" data-v="win">+ Окно</button></div></section>
+  <section class="card st"><h2>Вставки другой плиткой</h2>${m.plan.zones.map(z => li('zedit', z.id, z.name, `${Plan.fmt(z.w)}×${Plan.fmt(z.h)} см, ${z.surf === 'floor' ? 'пол' : WN(+z.surf[1])}`)).join('') || '<p class="mute sm">Участок пола или стены с другой плиткой: мозаика, декор, душ без поддона.</p>'}<button class="btn" data-a="zadd">+ Вставка</button></section>
+  <section class="card st"><h2>Размеры помещения</h2>${dimFields()}${m.dimensions.mode === 'four' ? '<p class="mute sm">В 3D помещение прямоугольное: берутся длина и ширина отсюда.</p>' : ''}</section>${next('sum', 'Дальше: итог')}`;
+}
+function planDraw() {
+  if (!cur || step !== 'plan' || doc) return; const pv = $('#pv'); if (!pv) return;
+  const b = plan = Plan.build(R(), cur); if (!b.ok) return;
+  const s = b.surfs.find(x => x.id === sel) || b.surfs[0], g = s.regions.find(r => s.view || !r.zone);
+  if (flat) {
+    let cv = $('#cv2'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'cv2'; pv.replaceChildren(cv); drag2d(cv); }
+    d2 = Plan.draw2d(cv, s, pv.clientWidth || 340, $('#pvb').classList.contains('full') ? innerHeight - 190 : Math.min(innerHeight * .62, 620), Math.min(3, devicePixelRatio || 1), actObj); d2.s = s;
+  } else load3d().then(T3 => {
+    if (flat || step !== 'plan' || !pv.isConnected) return;
+    const v = Plan.view3d(T3, id => { sel = b.surfs.some(x => x.id === id) ? id : sel; actObj = id[0] === 'o' ? id.slice(2) : null; if (actObj && sel !== id) return objForm(actObj); render(); });
+    if (v.el.parentNode !== pv) pv.replaceChildren(v.el); v.update(b, sel, cur.id + R().id); v.size();
+  }).catch(() => { pv.innerHTML = '<p style="padding:20px">3D не запустилось на этом устройстве. Откройте «Развёртку», там та же раскладка.</p>'; });
+  // Края выбранной поверхности
+  const ed = $('#pedge'); if (ed && g) { const lim = [Math.min(cur.minCut, g.tw / 2), Math.min(cur.minCut, g.th / 2)], E = g.edges; ed.innerHTML = g.tooMany ? '<p class="note">Плитка слишком мелкая для расчёта по одной. Впишите размер листа мозаики, например 30×30.</p>' : `<div class="edg">${[['Слева', E.l, 0], ['Справа', E.r, 0], s.wall ? ['Снизу', E.b, 1] : ['Дальний', E.b, 1], s.wall ? ['Сверху', E.t, 1] : ['Ближний', E.t, 1]].map(([n, v, k]) => `<div class="${v < lim[k] - .01 ? 'x' : ''}">${n}<b>${isFinite(v) ? Plan.fmt(v) : '–'}</b></div>`).join('')}</div><p class="mute sm" style="margin-top:6px">Ширина крайней плитки в см</p>`; }
+  const bad = b.surfs.filter(x => !x.view && x.regions.some(r => r.narrow));
+  $('#pwarn').innerHTML = bad.length ? `<div class="note"><b>Узкие подрезки, меньше ${Plan.fmt(cur.minCut)} см:</b> ${bad.map(x => { const q = x.regions.flatMap(r => r.pieces.filter(p => p.nar)), mn = Math.min(...q.flatMap(p => [p.bw, p.bh])); return `${esc(x.name)} (${q.length} шт, от ${Plan.fmt(mn)} см)`; }).join(', ')}. На схеме они оранжевые.<button class="btn dk w" data-a="fitall" style="margin-top:10px">Подобрать раскладку везде</button></div>` : '<div class="note" style="background:var(--leaf)">Узких подрезок нет</div>';
+  document.querySelectorAll('[data-a=surf]').forEach(e => e.classList.toggle('w', bad.some(x => x.id === e.dataset.v)));
+  const c = Plan.count(cur), n = cur.rooms.length;
+  $('#pcount').innerHTML = `<div class="row sp"><h2>Сколько плитки купить</h2>${n > 1 ? `<span class="pill">${n} ${plural(n, 'помещение', 'помещения', 'помещений')}</span>` : ''}</div>${c.map(x => `<div class="cnt"><div class="row">${swatch(x.tile)}<b>${esc(x.tile.name)}, ${tileSize(x.tile)}</b></div>${x.tooMany ? '<p>Слишком мелкая: впишите размер листа.</p>' : `<b class="big num">${big(nf(x.buy))} <i>шт</i></b><p>${x.boxes ? `Это ${x.boxes} ${plural(x.boxes, 'коробка', 'коробки', 'коробок')}. ` : ''}По раскладке нужно ${nf(x.total)}: целых ${nf(x.full)}, под подрезку ${nf(x.under)} (из них ${nf(x.cuts)} ${plural(x.cuts, 'кусок', 'куска', 'кусков')}). Сверху запас ${nf(cur.reserve)}%. Площадь плитки ${nf(x.area)} м².</p>`}</div>`).join('') || '<p class="sm">Выберите плитку хотя бы для одной поверхности.</p>'}`;
+}
+let t3p = null;
+const load3d = () => t3p ||= new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'three.min.js'; e.onload = () => ok(T3); e.onerror = () => { t3p = null; no(); }; document.head.append(e); });
+// Перетаскивание предметов на развёртке
+function drag2d(cv) {
+  let g = null; const at = e => { const q = cv.getBoundingClientRect(); return [(e.clientX - q.left - d2.ox) / d2.k, (e.clientY - q.top - d2.oy) / d2.k]; };
+  const hit = e => { const [x, y] = at(e); return [...d2.boxes].reverse().find(b => x >= b.x - 3 && x <= b.x + b.w + 3 && y >= b.y - 3 && y <= b.y + b.h + 3); };
+  cv.addEventListener('touchstart', e => { if (hit(e.touches[0])) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { const h = hit(e); actObj = h?.id || null; if (h) { const o = R().plan.objects.find(o => o.id === h.id), b = Plan.aabb(o, plan.D); g = { o, s: d2.s, p: at(e), off: b.u, dist: b.t, elev: o.elev, mv: false }; cv.setPointerCapture(e.pointerId); } planSoon(); });
+  cv.addEventListener('pointermove', e => {
+    if (!g) return; const [x, y] = at(e), dx = x - g.p[0], dy = y - g.p[1], { o, s } = g, D = plan.D; if (!g.mv && Math.hypot(dx, dy) * d2.k < 5) return; g.mv = true;
+    const len = Plan.wallLen(D, o.wall), dep = o.wall % 2 ? D.L : D.W, sn = (v, mx) => { v = Math.max(0, Math.min(v, Math.max(0, mx))); return v < 3 ? 0 : v > mx - 3 ? Plan.r1(Math.max(0, mx)) : Math.round(v); };
+    let a, d; if (s.id === 'floor') [a, d] = [[dx, dy], [dy, -dx], [-dx, -dy], [-dy, dx]][o.wall];
+    else { const w = +s.id[1]; o.elev = sn(g.elev - dy, D.H - o.h); const k = (w - o.wall + 4) % 4; [a, d] = k === 0 ? [dx, 0] : k === 1 ? [0, dx] : k === 3 ? [0, -dx] : [-dx, 0]; }
+    o.off = sn(g.off + a, len - o.w); o.dist = sn(g.dist + d, dep - o.d); touch();
+  });
+  const up = () => { if (g && !g.mv) { const id = g.o.id; g = null; return objForm(id); } g = null; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => g = null);
+}
+addEventListener('resize', () => cur && step === 'plan' && planSoon());
+
+// Окно с полями: правит объект сразу, раскладка обновляется на ходу
+function form(title, obj, fields, del, on) {
+  const s = $('#sheet'); G = { obj, on };
+  const F = ([k, label, type, opt]) => type === 'n' || type === 'm' || type === 'o' ? `<label class="f">${label}<input class="in num" id="g-${k}" data-gn="${k}"${type === 'm' ? ' data-m="1"' : ''}${type === 'o' ? ' data-o="1"' : ''} inputmode="decimal" autocomplete="off" placeholder="${opt || ''}" value="${val(type === 'm' && obj[k] != null ? Plan.r1(obj[k] * 100) : obj[k])}"></label>`
+    : type === 't' ? `<label class="f">${label}<input class="in" id="g-${k}" data-gt="${k}" value="${esc(obj[k])}" autocomplete="off"></label>`
+    : type === 'c' ? `<label class="f">${label}<input class="in" type="color" id="g-${k}" data-gt="${k}" value="${esc(obj[k])}"></label>`
+    : type === 'b' ? `<label class="row" style="min-height:44px"><input type="checkbox" id="g-${k}" data-gt="${k}" style="width:24px;height:24px;accent-color:var(--green)"${obj[k] ? ' checked' : ''}><span>${label}</span></label>`
+    : type === 'w' ? `<label class="f">${label}<select class="in" id="g-${k}" data-gt="${k}" data-i="1">${[0, 1, 2, 3].map(i => `<option value="${i}"${obj[k] === i ? ' selected' : ''}>Стена ${i + 1}</option>`).join('')}</select></label>`
+    : type === 's' ? `<label class="f">${label}<select class="in" id="g-${k}" data-gt="${k}">${opt.map(([v, t]) => `<option value="${v}"${obj[k] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`
+    : type === 'tile' ? `<label class="f">${label}<select class="in" id="g-tile" data-gl="tile">${tileOpts(obj.lay.tile)}</select></label>` : opt;
+  s.innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button class="ib" data-a="close" aria-label="Закрыть">${ic('x')}</button></div><div class="bd">${fields.map(f => Array.isArray(f[0]) ? `<div class="g${f.length}">${f.map(F).join('')}</div>` : F(f)).join('')}<button class="btn go w" data-a="close">Готово</button>${del ? `<button class="btn no w" data-a="${del[0]}" data-v="${esc(del[1])}">Удалить</button>` : ''}</div>`;
+  if (!s.open) s.showModal(); s.scrollTop = 0;
+}
+function objForm(id) {
+  const o = R().plan.objects.find(x => x.id === id); if (!o) return;
+  form(o.name, o, [['name', 'Название', 't'], [['w', 'Ширина, см', 'n'], ['d', 'Глубина, см', 'n'], ['h', 'Высота, см', 'n']], ['wall', 'У какой стены', 'w'], [['off', 'От левого угла, см', 'n'], ['dist', 'От стены, см', 'n'], ['elev', 'От пола, см', 'n']],
+    ['tile', o.type === 'bath' ? 'Плитка на экране' : 'Облицовка плиткой', 'tile'], ['cut', 'Под предметом и за ним плитку не кладём', 'b'], ['color', 'Цвет', 'c']], ['odelp', id]);
+}
+function tileForm(id) {
+  const t = cur.tiles.find(x => x.id === id);
+  form('Плитка', t, [['name', 'Название', 't'], [['w', 'Ширина, см', 'n'], ['h', 'Высота, см', 'n']], [['j', 'Шов, мм', 'n'], ['box', 'Штук в коробке', 'o', 'не важно']], [['color', 'Цвет плитки', 'c'], ['grout', 'Цвет затирки', 'c']],
+    ['', '', 'html', `<div class="g2"><button class="btn ln" data-a="timg" data-v="${esc(id)}">${t.img ? 'Заменить фото' : 'Фото плитки'}</button>${t.img ? `<button class="btn no" data-a="timgx" data-v="${esc(id)}">Убрать фото</button>` : ''}</div>`]], cur.tiles.length > 1 ? ['tdel', id] : null);
+}
+const zoneForm = id => { const z = R().plan.zones.find(x => x.id === id); form('Вставка', z, [['name', 'Название', 't'], ['surf', 'Где', 's', [['floor', 'Пол'], ...[0, 1, 2, 3].map(i => ['w' + i, 'Стена ' + (i + 1)])]], ['tile', 'Плитка', 'tile'], [['w', 'Ширина, см', 'n'], ['h', 'Высота, см', 'n']], [['x', 'От левого края, см', 'n'], ['y', z.surf === 'floor' ? 'От стены 1, см' : 'От пола, см', 'n']]], ['zdel', id]); };
+const openForm = i => form('Проём', R().openings[i], [[['w', 'Ширина, см', 'm'], ['h', 'Высота, см', 'm'], ['n', 'Кол-во', 'n']], ['wall', 'В какой стене', 'w'], [['x', 'От левого угла, см', 'o', 'по центру'], ['y', 'От пола, см', 'n']]], ['pdel', i]);
 
 /* Расценки */
 function viewPrices() {
-  $('#head').innerHTML = `<div class="st" style="padding-top:6px"><h1>Мои расценки <span>${db.prices.length} ${plural(db.prices.length, 'работа', 'работы', 'работ')}</span></h1><p class="mute">Новые цены попадут только в новые сметы. Сохранённые сметы не изменятся.</p><div><button class="btn go" data-a="wnew">${ic('plus')}Новая работа</button></div></div>`;
-  $('#view').innerHTML = `<div class="prs">${CATS.map(c => { const l = db.prices.filter(x => x.cats[0] === c.id); return l.length ? `<section class="card sec"><div class="hd"><h2>${c.name}</h2></div>${l.map(x => `<div class="pr"><span class="nm">${esc(x.name)}${x.cats.length > 1 ? `<span class="sm mute" style="display:block;font-weight:500">Общая цена, также: ${x.cats.slice(1).map(k => CATS.find(z => z.id === k).name.split('.')[0].toLowerCase()).join(', ')}</span>` : ''}</span><button class="ib" data-a="wedit" data-v="${esc(x.id)}" aria-label="Изменить работу">${ic('pen')}</button>
-  <div class="v"><input class="in num${x.price == null ? ' bad' : ''}" id="pp-${esc(x.id)}" data-pp="${esc(x.id)}" inputmode="decimal" autocomplete="off" aria-label="Цена, ₽: ${esc(x.name)}" placeholder="укажите цену" value="${val(x.price)}"><select class="in" id="pu-${esc(x.id)}" data-pu="${esc(x.id)}" aria-label="Единица: ${esc(x.name)}">${UNITS.map(u => `<option${u === x.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></div></div>`).join('')}</section>` : ''; }).join('')}</div>
+  $('#head').innerHTML = `<div class="st" style="padding-top:6px"><h1>Мои расценки <span>${db.prices.length} ${plural(db.prices.length, 'услуга', 'услуги', 'услуг')}</span></h1><p class="mute">Новые цены попадут только в новые сметы. Сохранённые сметы не изменятся.</p><div class="g2"><button class="btn go" data-a="wnew">${ic('plus')}Услуга</button><button class="btn dk" data-a="catnew">${ic('plus')}Раздел</button></div></div>`;
+  $('#view').innerHTML = `<div class="prs">${db.cats.map(c => { const l = db.prices.filter(x => x.cats[0] === c.id); return `<section class="card sec"><div class="hd"><h2>${esc(c.name)}</h2><button class="ib" data-a="catedit" data-v="${esc(c.id)}" aria-label="Изменить раздел">${ic('pen')}</button></div>${l.map(x => `<div class="pr"><span class="nm">${esc(x.name)}${x.cats.length > 1 ? `<span class="sm mute" style="display:block;font-weight:500">Общая цена, также: ${x.cats.slice(1).map(k => esc(catBy(k).name.split('.')[0].toLowerCase())).join(', ')}</span>` : ''}</span><button class="ib" data-a="wedit" data-v="${esc(x.id)}" aria-label="Изменить услугу">${ic('pen')}</button>
+  <div class="v"><input class="in num${x.price == null ? ' bad' : ''}" id="pp-${esc(x.id)}" data-pp="${esc(x.id)}" inputmode="decimal" autocomplete="off" aria-label="Цена, ₽: ${esc(x.name)}" placeholder="укажите цену" value="${val(x.price)}"><select class="in" id="pu-${esc(x.id)}" data-pu="${esc(x.id)}" aria-label="Единица: ${esc(x.name)}">${units().map(u => `<option${u === x.unit ? ' selected' : ''}>${esc(u)}</option>`).join('')}<option value="+">Своя…</option></select></div></div>`).join('')}<button class="add" data-a="wnew" data-v="${esc(c.id)}">${ic('plus')}Добавить услугу</button></section>`; }).join('')}</div>
   <button class="btn ln w" data-a="reset" style="margin-top:16px">Восстановить стандартные цены</button>`;
 }
 
@@ -522,14 +697,14 @@ function viewSettings() {
 }
 
 /* ───────── Смета для клиента ───────── */
-const docGroups = () => CATS.map(c => ({ name: c.name, items: cur.items.filter(i => i.category === c.id && i.quantity > 0) })).filter(g => g.items.length);
-const docInfo = () => [['Заказчик', cur.clientName], ['Адрес', cur.clientAddress], ['Дата', dRu(cur.date)], ['Мастер', [db.settings.master, db.settings.phone].filter(Boolean).join(', ')]].filter(x => x[1]);
+const docRooms = () => cur.rooms.map(m => { const all = cur.items.filter(i => i.roomId === m.id && i.quantity > 0); return { name: cur.rooms.length > 1 ? m.name : '', total: r2(all.reduce((s, i) => s + i.total, 0)), groups: cats().map(c => ({ name: c.name, items: all.filter(i => i.category === c.id) })).filter(g => g.items.length) }; }).filter(m => m.groups.length);
+const docInfo = () => [['Заказчик', cur.clientName], ['Адрес', cur.clientAddress], ['Дата составления сметы', dRu(cur.date)], ['Мастер', [db.settings.master, db.settings.phone].filter(Boolean).join(', ')]].filter(x => x[1]);
 function viewDoc() {
   $('#head').innerHTML = `<div class="row" ><button class="ib" data-a="undoc" aria-label="Назад к смете">${ic('back')}</button><span class="ttl">Смета для клиента</span></div>`;
   $('#bar').innerHTML = `<div class="wrap${DEMO ? '' : ' two'}">${DEMO ? '<span class="sm mute">Печать и PDF работают в установленном приложении</span>' : `<button class="btn ln" style="flex:1" data-a="print">Печать</button><button class="btn go" style="flex:1.4" data-a="pdf">${ic('send')}Отправить PDF</button>`}</div>`;
-  const g = docGroups();
+  const rooms = docRooms();
   $('#view').innerHTML = `<div class="narrow"><article class="doc"><div class="cap"><h1>Смета на работы</h1></div>${docInfo().map(([k, v]) => `<p>${k}: <b style="overflow-wrap:anywhere">${esc(v)}</b></p>`).join('')}
-  <table><thead><tr><th>Работа</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${g.map(x => `<tr class="gr"><td colspan="4">${x.name}</td></tr>` + x.items.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${nf(i.quantity, 3)}&nbsp;${i.unit}</td><td class="num">${rub(i.finalUnitPrice)}</td><td class="num">${rub(i.total)}</td></tr>`).join('')).join('')}</tbody></table>
+  <table><thead><tr><th>Работа</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead><tbody>${rooms.map(m => (m.name ? `<tr class="rm"><td colspan="2">${esc(m.name)}</td><td colspan="2" class="num">${rub(m.total)}</td></tr>` : '') + m.groups.map(x => `<tr class="gr"><td colspan="4">${esc(x.name)}</td></tr>` + x.items.map(i => `<tr><td>${esc(i.name)}</td><td class="num">${nf(i.quantity, 3)}&nbsp;${esc(i.unit)}</td><td class="num">${rub(i.finalUnitPrice)}</td><td class="num">${rub(i.total)}</td></tr>`).join('')).join('')).join('')}</tbody></table>
   <div class="fin"><div class="bg"><span>Итого</span><span class="num">${rub(cur.total)}</span></div><div><span>Предоплата ${nf(cur.depositPercent)}%</span><span class="num">${rub(cur.deposit)}</span></div><div><span>Остаток</span><span class="num">${rub(cur.rest)}</span></div></div></article></div>`;
   document.fonts?.load('700 12px Manrope', 'Смета ₽1').catch(() => {});
 }
@@ -544,9 +719,11 @@ function pdfPages() {
   const need = h => { if (y + h > H - 48) { page(); head(); } };
   page(); c.fillStyle = '#0d2b1e'; c.fillRect(0, 0, W, 84); c.fillStyle = '#ff6a24'; c.fillRect(0, 84, W, 5);
   t('Смета на работы', 40, 53, { w: 800, s: 26, col: '#fff' }); y = 116;
-  for (const [k, v] of docInfo()) { t(k, 40, y, { col: '#56675c' }); for (const l of wrap(v, 415, 700, 11)) { t(l, 140, y, { w: 700, s: 11 }); y += 16; } y += 2; }
+  for (const [k, v] of docInfo()) { t(k, 40, y, { col: '#56675c' }); for (const l of wrap(v, 370, 700, 11)) { t(l, 185, y, { w: 700, s: 11 }); y += 16; } y += 2; }
   y += 16; head();
-  for (const g of docGroups()) {
+  for (const m of docRooms()) {
+   if (m.name) { need(80); y += 6; t(m.name.length > 50 ? m.name.slice(0, 49) + '…' : m.name, 40, y + 4, { w: 800, s: 14 }); t(rub(m.total), 555, y + 4, { w: 800, s: 14, al: 'right' }); y += 24; }
+   for (const g of m.groups) {
     need(56); t(g.name, 40, y + 4, { w: 800, s: 11.5, col: '#17683f' }); y += 22;
     for (const i of g.items) {
       const ls = wrap(i.name, 255, 500, 10.5), h = ls.length * 14 + 8; need(h);
@@ -555,6 +732,7 @@ function pdfPages() {
       c.fillStyle = '#d9e0d4'; c.fillRect(40, y + h - 14, 515, .6); y += h + 2;
     }
     y += 6;
+   }
   }
   if (y + 100 > H - 40) page();
   c.fillStyle = '#e6f7cb'; c.fillRect(40, y, 515, 88);
@@ -598,6 +776,7 @@ const ask = (title, text, btns) => new Promise(ok => {
   d.innerHTML = `<div class="bd" style="padding-top:22px"><h2>${esc(title)}</h2>${text ? `<p class="mute">${esc(text)}</p>` : ''}${btns.map(([v, t, c]) => `<button class="btn w ${c || ''}" data-a="ans" data-v="${v}">${esc(t)}</button>`).join('')}</div>`;
   d.showModal();
 });
+$('#sheet').addEventListener('close', () => { if (G) { G = null; render(); } });
 $('#ask').addEventListener('cancel', e => { e.preventDefault(); askEnd?.(''); });
 const sure = (t, x, y = 'Удалить') => ask(t, x, [['y', y, 'no'], ['', 'Отмена', 'ln']]).then(v => v === 'y');
 let onFile; const pickFile = (accept, fn) => { const f = $('#file'); f.accept = accept; f.value = ''; onFile = fn; f.click(); };
@@ -612,16 +791,20 @@ async function importFile(f) {
   if (!v) return;
   const before = clone(db); let n = 0;
   for (const p of pr) { p.contract = null; const i = db.projects.findIndex(x => x.id === p.id); if (i < 0) { db.projects.push(p); n++; } else if (p.updatedAt > db.projects[i].updatedAt) { p.contract = db.projects[i].contract; db.projects[i] = p; n++; } }
-  if (v === 'all') { db.prices = d.prices.map(cleanPrice); if (d.settings) db.settings = { ...cleanSet(d.settings), lastBackup: db.settings.lastBackup }; }
+  if (v === 'all') { if (Array.isArray(d.cats)) for (const c of cleanCats(d.cats)) if (!db.cats.some(x => x.id === c.id)) db.cats.push(c); db.prices = d.prices.map(cleanPrice(db.cats)); if (d.settings) db.settings = { ...cleanSet(d.settings), lastBackup: db.settings.lastBackup }; }
   if (!saveDb()) { db = before; return; }
   render(); toast(pr.length ? `Загружено смет: ${n}` : 'Расценки загружены');
 }
 function sample() {
-  const p = newProject(); p.clientName = 'Пример: Иван Иванов'; p.clientAddress = 'ул. Садовая, 12, кв. 8';
-  p.dimensions = { mode: 'box', length: 2, width: 1.8, height: 2.7, walls: [null, null, null, null] }; p.openings = [{ w: .8, h: 2, n: 1 }];
+  const p = newProject(), m = p.rooms[0]; p.clientName = 'Пример: Иван Иванов'; p.clientAddress = 'ул. Садовая, 12, кв. 8'; m.name = 'Ванная';
+  m.dimensions = { mode: 'box', length: 2, width: 1.8, height: 2.7, walls: [null, null, null, null] }; m.openings = [{ w: .8, h: 2, n: 1, wall: 2, x: 60, y: 0 }];
   for (const [id, cat, n] of [['hydro', 'floor_prep'], ['tile_floor', 'floor_fin'], ['grout', 'floor_fin'], ['primer', 'wall_fin'], ['tile_wall', 'wall_fin'], ['holes', 'wall_fin', 6], ['cut45', 'wall_fin', 4], ['outer', 'wall_fin', 4], ['bath', 'plumb', 1], ['screen', 'plumb', 1]]) {
-    const [, name, unit, price, , mod] = DEF.find(x => x[0] === id), it = makeItem({ id, name, unit, price, mod: !!mod }, cat); if (n) it.quantity = n; p.items.push(it);
+    const [, name, unit, price, , mod] = DEF.find(x => x[0] === id); if (!p.cats.some(c => c.id === cat)) p.cats.push(clone(DEFCATS.find(c => c.id === cat)));
+    const it = makeItem({ id, name, unit, price, mod: !!mod }, cat, m, n); if (!n) it.src = DEFCATS.find(c => c.id === cat).src; p.items.push(it);
   }
+  p.tiles[0].name = 'Основная'; p.tiles.push(newTile({ name: 'Акцент', w: 20, h: 60, j: 1, color: '#5f8f78', grout: '#e8e6df' }));
+  const O = (type, o) => m.plan.objects.push(makeObj(type, o)), a = p.tiles[1].id;
+  O('bath', { off: 0, wall: 0, lay: Plan.newLay(a) }); O('box', { wall: 1, off: 78, w: 102, lay: Plan.newLay(a) }); O('wc', { wall: 1, off: 111, dist: 20 }); O('sink', { wall: 3, off: 20 }); O('mirror', { wall: 3, off: 20 }); Plan.fitAll(m, p);
   db.projects.push(recalc(p)); saveDb();
 }
 
@@ -630,7 +813,7 @@ const proj = id => db.projects.find(p => p.id === id), item = id => cur.items.fi
 const delItem = async it => { if (!await sure('Удалить работу из сметы?', it.name)) return false; cur.items = cur.items.filter(i => i !== it); touch(); render(); return true; };
 const A = {
   tab(v) { tab = v; render(); scrollTo(0, 0); },
-  newkit() { const p = newProject(); for (const [id, cat] of KIT) { const x = p.prices.find(z => z.id === id); if (x) p.items.push(makeItem(x, cat)); } open(p, 'obj', true); touch(); toast('Работы для санузла уже добавлены. Впишите заказчика и размеры.'); },
+  newkit() { const p = newProject(); for (const [id, cat] of KIT) { const x = p.prices.find(z => z.id === id); if (x) p.items.push(makeItem(x, cat, p.rooms[0])); } open(p, 'obj', true); touch(); toast('Работы для санузла уже добавлены. Впишите заказчика и размеры.'); },
   new() { open(newProject(), 'obj', true); },
   sample() { sample(); render(); },
   open(v) { open(proj(v), 'sum'); }, edit(v) { open(proj(v), 'obj'); },
@@ -652,38 +835,78 @@ const A = {
   },
   step(v) { step = v; if (dirty) writeDraft(); render(); scrollTo(0, 0); },
   save() { if (save()) render(); },
-  mode(v) { cur.dimensions.mode = v; const d = cur.dimensions; if (v === 'four' && d.walls.every(w => w == null)) d.walls = [d.length, d.width, d.length, d.width]; touch(); render(); },
-  man(v) { const k = v + 'Manual'; if (cur[k] == null) { cur[k] = cur[v + 'Auto']; touch(); render(); const e = $('#' + k); e.focus(); e.select(); } else { cur[k] = null; touch(); render(); } },
-  oadd(v) { cur.openings.push(v ? { w: .8, h: 2, n: 1 } : { w: null, h: null, n: 1 }); touch(); render(); },
-  odel(v) { cur.openings.splice(+v, 1); touch(); render(); },
-  kit() { for (const [id, cat] of KIT) { const x = cur.prices.find(p => p.id === id); if (x) cur.items.push(makeItem(x, cat)); } touch(); render(); },
+  mode(v) { const d = R().dimensions; d.mode = v; if (v === 'four' && d.walls.every(w => w == null)) d.walls = [d.length, d.width, d.length, d.width]; touch(); render(); },
+  man(v) { const k = v + 'Manual', m = R(); if (m[k] == null) { m[k] = m[v + 'Auto']; touch(); render(); const e = document.getElementById(`rooms-${ri}-${k}`); e.focus(); e.select(); } else { m[k] = null; touch(); render(); } },
+  oadd(v) { R().openings.push({ ...(v ? { w: .8, h: 2 } : { w: null, h: null }), n: 1, wall: 2, x: null, y: 0 }); touch(); render(); },
+  odel(v) { R().openings.splice(+v, 1); touch(); render(); },
+  room(v) { ri = +v; sel = 'floor'; actObj = null; render(); },
+  radd() { cur.rooms.push(cleanRoom({ name: 'Помещение ' + (cur.rooms.length + 1), dimensions: { height: R().dimensions.height } }, cur.tiles.map(t => t.id))); ri = cur.rooms.length - 1; step = 'size'; sel = 'floor'; touch(); render(); scrollTo(0, 0); toast('Помещение добавлено. Впишите название и размеры.'); },
+  rdup() { const o = R(), n = clone(o); n.id = uid(); n.name = o.name + ' (копия)'; cur.items.push(...mine().map(i => ({ ...clone(i), id: uid(), roomId: n.id }))); cur.rooms.push(n); ri = cur.rooms.length - 1; touch(); render(); scrollTo(0, 0); toast('Скопированы размеры, работы и раскладка'); },
+  async rdel() { const m = R(); if (!await sure('Удалить помещение?', `${m.name}. Его работы и раскладка тоже удалятся.`)) return; cur.items = cur.items.filter(i => i.roomId !== m.id); cur.rooms.splice(ri, 1); ri = 0; sel = 'floor'; touch(); render(); scrollTo(0, 0); },
+  kit() { for (const [id, cat] of KIT) { const x = cur.prices.find(p => p.id === id); if (x) cur.items.push(makeItem(x, cat, R())); } touch(); render(); },
   pick(v) { pickSheet(v); },
   async pk(v, cat) {
-    const has = cur.items.find(i => i.priceId === v && i.category === cat);
+    const has = mine().find(i => i.priceId === v && i.category === cat);
     if (has) { if (await delItem(has)) pickSheet(cat); return; }
     const x = cur.prices.find(p => p.id === v) || (() => { const n = clone(db.prices.find(p => p.id === v)); cur.prices.push(n); return n; })();
-    const other = /^tray_[sl]$/.test(v) && cur.items.find(i => /^tray_[sl]$/.test(i.priceId));
-    if (other) setTray(other, v); else cur.items.push(makeItem(x, cat));
+    const other = /^tray_[sl]$/.test(v) && mine().find(i => /^tray_[sl]$/.test(i.priceId));
+    if (other) setTray(other, v); else cur.items.push(makeItem(x, cat, R()));
     touch(); render(); pickSheet(cat);
   },
   tray(v, w) { setTray(item(v), w); touch(); render(); },
   own(v) { workForm({ cat: v, own: true }); },
   idel(v) { delItem(item(v)); },
   mod(v, w) { const i = item(v); i.modifiers[w] = !i.modifiers[w]; touch(); render(); },
-  link(v) { const i = item(v); if (i.src) return; i.src = CATS.find(c => c.id === i.category).src; touch(); render(); },
+  src(v, w) { const i = item(v); i.src = i.src === w ? null : w; touch(); },
   async reprice() { if (await ask('Обновить цены?', 'Цены в этой смете заменятся на текущие из «Моих расценок». Цены, которые вы вписали вручную, останутся.', [['y', 'Обновить', 'go'], ['', 'Отмена', 'ln']]) !== 'y') return; reprice(cur); touch(); render(); toast('Цены обновлены'); },
-  doc() { if (!docGroups().length) return toast('Добавьте хотя бы одну работу с количеством'); doc = true; render(); scrollTo(0, 0); },
+  doc() { if (!docRooms().length) return toast('Добавьте хотя бы одну работу с количеством'); doc = true; render(); scrollTo(0, 0); },
   undoc() { doc = false; step = 'sum'; render(); scrollTo(0, 0); },
   print() { const t = document.title; document.title = fname('Смета ' + cur.clientName); window.print(); setTimeout(() => document.title = t, 1000); },
   async pdf() { await give(makePdf(), fname('Смета ' + cur.clientName) + '.pdf'); },
   close() { $('#sheet').close(); },
+  flat(v) { flat = !!v; render(); }, surf(v) { sel = v; actObj = v[0] === 'o' ? v.slice(2) : null; render(); },
+  full() { $('#pvb').classList.toggle('full'); planDraw(); },
+  async shot() { if (DEMO) return toast('Картинка сохраняется в установленном приложении'); const cv = $('#pv canvas'); if (!cv) return; const a = atob(cv.toDataURL('image/png').split(',')[1]), u = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) u[i] = a.charCodeAt(i); await give(new Blob([u], { type: 'image/png' }), fname(`Раскладка ${R().name} ${flat ? plan.surfs.find(s => s.id === sel).name : '3D'}`) + '.png'); },
+  fit() { const s = plan.surfs.find(x => x.id === sel), l = layOf(), t = cur.tiles.find(x => x.id === l.tile), g = s.regions.find(r => s.view || !r.zone), n = Plan.best(s.rect, s.holes, t, l, cur.minCut); Object.assign(l, { ox: n.ox, oy: n.oy }); touch(); render(); const q = Plan.lay(s.rect, s.holes, t, l, cur.minCut).narrow; toast(q ? `Лучший вариант: узких подрезок ${q}, было ${g.narrow}. Попробуйте другой размер или поворот.` : 'Готово: узких подрезок нет'); },
+  fitall() { const nar = () => Plan.build(R(), cur).surfs.reduce((s, x) => s + (x.view ? 0 : x.regions.reduce((a, r) => a + r.narrow, 0)), 0), was = nar(); Plan.fitAll(R(), cur); touch(); render(); const q = nar(); toast(q ? `Узких подрезок было ${was}, осталось ${q}. Попробуйте другой размер плитки, поворот или сдвиньте предмет.` : 'Готово: узких подрезок нет'); },
+  align(v) { const s = plan.surfs.find(x => x.id === sel), l = layOf(); Object.assign(l, Plan.align(s.rect, cur.tiles.find(x => x.id === l.tile), l, v)); touch(); render(); },
+  nudge(v, w) { const l = layOf(); l[v] = Plan.r1(l[v] + +w); $('#lay-' + v).value = val(l[v]); touch(); },
+  pat(v) { layOf().pat = v; touch(); render(); }, rot(v) { layOf().rot = !!v; touch(); render(); },
+  same() { const P = R().plan, l = P.lays[sel]; for (const k of Plan.SURF) if (k !== sel) { P.lays[k] = clone(l); const s = Plan.build(R(), cur).surfs.find(x => x.id === k), t = cur.tiles.find(x => x.id === l.tile); if (t) P.lays[k].ox = Plan.best(s.rect, s.holes, t, P.lays[k], cur.minCut).ox; } touch(); render(); toast('Высота рядов общая, сдвиг вбок подобран для каждой стены'); },
+  tedit(v) { tileForm(v); }, tadd() { const t = newTile({ name: 'Плитка ' + (cur.tiles.length + 1), w: 20, h: 60, j: 2, color: ['#9fb8a6', '#c8a98a', '#8fa3ad', '#e9e4da'][cur.tiles.length % 4] }); cur.tiles.push(t); touch(); tileForm(t.id); },
+  async tdel(v) { if (!await sure('Удалить плитку?', 'Поверхности с ней перейдут на первую плитку в списке.')) return; cur.tiles = cur.tiles.filter(t => t.id !== v); const d = cur.tiles[0].id; for (const m of cur.rooms) for (const l of [...Object.values(m.plan.lays), ...m.plan.objects.map(o => o.lay), ...m.plan.zones.map(z => z.lay)]) if (l.tile === v) l.tile = d; touch(); $('#sheet').close(); },
+  timg(v) { pickFile('image/*', async f => { const t = cur.tiles.find(x => x.id === v), u = URL.createObjectURL(f), i = new Image(); i.onload = () => { const k = Math.min(1, 320 / Math.max(i.width, i.height)), c = document.createElement('canvas'), a = t.w / t.h; let sw = i.width, sh = i.height; if (sw / sh > a) sw = sh * a; else sh = sw / a; c.width = Math.max(1, sw * k); c.height = Math.max(1, sh * k); c.getContext('2d').drawImage(i, (i.width - sw) / 2, (i.height - sh) / 2, sw, sh, 0, 0, c.width, c.height); t.img = c.toDataURL('image/jpeg', .72); URL.revokeObjectURL(u); touch(); tileForm(v); }; i.onerror = () => toast('Не удалось открыть фото'); i.src = u; }); },
+  timgx(v) { cur.tiles.find(x => x.id === v).img = null; touch(); tileForm(v); },
+  oedit(v) { objForm(v); },
+  onew(v) {
+    const P = R().plan, D = plan.D, o = makeObj(v), box = P.objects.find(x => x.type === 'box'), wash = P.objects.find(x => x.type === 'wash');
+    if (Plan.TYPES[v][6]) o.lay.tile = cur.tiles[0].id;
+    if (v === 'wc' && box) Object.assign(o, { wall: box.wall, off: Plan.r1(box.off + Math.max(0, box.w - o.w) / 2), dist: box.d });
+    else if (v === 'dry' && wash && wash.elev + wash.h + o.h <= D.H) Object.assign(o, { wall: wash.wall, off: wash.off, dist: wash.dist, elev: wash.elev + wash.h });
+    else { // первое свободное место вдоль стен
+      const hitB = (a, b) => a.x0 < b.x1 - .1 && a.x1 > b.x0 + .1 && a.z0 < b.z1 - .1 && a.z1 > b.z0 + .1 && a.y0 < b.y1 - .1 && a.y1 > b.y0 + .1, taken = P.objects.map(x => Plan.aabb(x, D)); let ok = false;
+      for (let w = 0; w < 4 && !ok; w++) for (let u = 0; u + o.w <= Plan.wallLen(D, w) + .1 && !ok; u += 5) { const b = Plan.aabb({ ...o, wall: w, off: u }, D), door = plan.ops.some(q => q.wall === w && !(q.x >= u + o.w || q.x + q.w <= u) && q.y < o.elev + o.h); if (!door && !taken.some(t => hitB(b, t))) { o.wall = w; o.off = u; ok = true; } }
+      if (!ok) toast('Свободного места у стен нет. Предмет поставлен в угол, подвиньте его или уменьшите.');
+    }
+    P.objects.push(o); actObj = o.id; touch(); objForm(o.id);
+  },
+  odelp(v) { const P = R().plan; P.objects = P.objects.filter(o => o.id !== v); if (sel === 'o:' + v) sel = 'floor'; touch(); $('#sheet').close(); },
+  pedit(v) { openForm(+v); }, padd(v) { R().openings.push(v === 'door' ? { w: .8, h: 2, n: 1, wall: 2, x: null, y: 0 } : { w: .6, h: .6, n: 1, wall: 1, x: null, y: 150 }); touch(); openForm(R().openings.length - 1); }, pdel(v) { R().openings.splice(+v, 1); touch(); $('#sheet').close(); },
+  zedit(v) { zoneForm(v); }, zadd() { const z = { id: uid(), name: 'Вставка ' + (R().plan.zones.length + 1), surf: /^(floor|w\d)$/.test(sel) ? sel : 'floor', x: 0, y: 0, w: 90, h: 90, lay: Plan.newLay(cur.tiles.at(-1).id) }; R().plan.zones.push(z); touch(); zoneForm(z.id); }, zdel(v) { const P = R().plan; P.zones = P.zones.filter(z => z.id !== v); if (sel === 'z:' + v) sel = 'floor'; touch(); $('#sheet').close(); },
+
   ans(v) { askEnd?.(v); },
-  unit(v, w, b) { b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
-  wnew() { workForm({}); }, wedit(v) { workForm({ item: db.prices.find(x => x.id === v) }); },
+  unit(v, w, b) { $('#w-unit').value = v; $('#w-unit').classList.remove('bad'); b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
+  wnew(v) { workForm({ cat: v }); },
+  catnew() { catForm(); }, catedit(v) { catForm(db.cats.find(c => c.id === v)); },
+  async catdel(v) {
+    const c = db.cats.find(x => x.id === v), only = db.prices.filter(x => x.cats.length === 1 && x.cats[0] === v);
+    if (!await sure('Удалить раздел?', `${c.name}.${only.length ? ` Вместе с ним удалятся его услуги: ${only.length}.` : ''} В сохранённых сметах всё останется.`)) return;
+    db.prices = db.prices.filter(x => !only.includes(x)); db.prices.forEach(x => x.cats = x.cats.filter(k => k !== v)); db.cats = db.cats.filter(x => x !== c); saveDb(); $('#sheet').close(); render();
+  }, wedit(v) { workForm({ item: db.prices.find(x => x.id === v) }); },
   async wdel(v) { const x = db.prices.find(p => p.id === v); if (!await sure('Удалить работу из расценок?', `${x.name}. В сохранённых сметах она останется.`)) return; db.prices = db.prices.filter(p => p !== x); saveDb(); $('#sheet').close(); render(); },
-  async reset() { if (!await sure('Восстановить стандартные цены?', 'Стандартные работы вернутся к исходным ценам и единицам. Работы, которые вы добавили сами, останутся.', 'Восстановить')) return; const d = defPrices(), ids = new Set(d.map(x => x.id)); db.prices = [...d, ...db.prices.filter(x => !ids.has(x.id))]; saveDb(); render(); toast('Стандартные цены восстановлены'); },
+  async reset() { if (!await sure('Восстановить стандартные цены?', 'Стандартные работы вернутся к исходным ценам и единицам. Работы, которые вы добавили сами, останутся.', 'Восстановить')) return; const d = defPrices(), ids = new Set(d.map(x => x.id)); for (const c of DEFCATS) if (!db.cats.some(x => x.id === c.id)) db.cats.push(clone(c)); db.prices = [...d, ...db.prices.filter(x => !ids.has(x.id))]; saveDb(); render(); toast('Стандартные цены восстановлены'); },
   async exp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); const at = Date.now(); if (await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', ...db }, null, 1)], { type: 'application/json' }), `smeta-kopiya-${today()}.json`)) { db.settings.lastBackup = at; saveDb(); render(); } },
-  async expp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', prices: db.prices }, null, 1)], { type: 'application/json' }), `rascenki-${today()}.json`); },
+  async expp() { if (DEMO) return toast('Копия сохраняется в установленном приложении'); await give(new Blob([JSON.stringify({ app: 'smeta-plitochnika', cats: db.cats, prices: db.prices }, null, 1)], { type: 'application/json' }), `rascenki-${today()}.json`); },
   imp() { pickFile('.json,application/json', importFile); },
   cadd() { pickFile('', async f => { try { await files('readwrite', s => s.put(f, cur.id)); cur.contract = { name: f.name }; touch(); render(); } catch { toast('Не удалось сохранить файл на устройстве'); } }); },
   async copen() { try { const f = await files('readonly', s => s.get(cur.id)); if (!f) return toast('Файла нет на этом устройстве'); const w = matchMedia('(pointer:coarse)').matches ? null : window.open(URL.createObjectURL(f)); if (!w) await give(f, cur.contract.name); } catch { toast('Не удалось открыть файл'); } },
@@ -697,7 +920,7 @@ document.addEventListener('click', e => {
   if (b) return A[b.dataset.a]?.(b.dataset.v, b.dataset.w, b);
   if (e.target.id === 'sheet') $('#sheet').close();
 });
-const isNum = e => e.matches('[data-n],[data-q],[data-p],[data-pp],#w-price,#s-depositPercent,#s-small,#s-geo');
+const isNum = e => e.matches('[data-n],[data-q],[data-p],[data-pp],[data-gn],[data-ln],#w-price,#w-qty,#s-depositPercent,#s-small,#s-geo');
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (isNum(t)) {
@@ -707,6 +930,13 @@ document.addEventListener('input', e => {
     t.classList.remove('bad');
   }
   const n = parse(t.value);
+  if (t.id === 'w-unit') document.querySelectorAll('#sheet [data-a=unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t.value.trim()));
+  if ('rn' in d) { R().name = t.value; const c = $('[data-a=room][aria-pressed=true]'); if (c) c.textContent = t.value || 'Помещение'; return touch(); }
+  if (d.gn) { if (n != null || d.o) { G.obj[d.gn] = n == null ? null : d.m ? n / 100 : n; t.classList.toggle('bad', n == null && !d.o); touch(); } return; }
+  if (d.gt) { G.obj[d.gt] = t.type === 'checkbox' ? t.checked : d.i ? +t.value : t.value === '-' ? null : t.value; G.on?.(d.gt); return touch(); }
+  if (d.gl) { G.obj.lay[d.gl] = t.value === '-' ? null : t.value; return touch(); }
+  if (d.ln) { layOf()[d.ln] = n == null ? (d.ln === 'top' ? null : 0) : n; return touch(); }
+  if (d.lt) { layOf().tile = t.value === '-' ? null : t.value; touch(); return render(); }
   if (t.id === 'q') { q = t.value; return listObjs(); }
   if (d.f) { cur[d.f] = t.value; t.classList.remove('bad'); if (d.f === 'clientName') $('.ttl').textContent = t.value || 'Новая смета'; return touch(); }
   if (d.n) { const ks = d.n.split('.'), l = ks.pop(); let o = cur; for (const k of ks) o = o[k]; o[l] = n ?? (/ercent/.test(d.n) ? 0 : null); return touch(); }
@@ -718,7 +948,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'sort') { sort = t.value; listObjs(); }
-  if (t.dataset.pu) { db.prices.find(x => x.id === t.dataset.pu).unit = t.value; saveDb(); }
+  if (t.dataset.pu) { const x = db.prices.find(x => x.id === t.dataset.pu); if (t.value === '+') { t.value = x.unit; workForm({ item: x }); $('#w-unit').focus(); } else { x.unit = t.value; saveDb(); } }
+  if (cur && step === 'plan' && t.dataset.n?.includes('dimensions')) render();
 });
 document.addEventListener('focusin', e => { if (isNum(e.target)) setTimeout(() => e.target.select?.(), 0); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) writeDraft(); });
