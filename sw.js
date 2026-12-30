@@ -1,6 +1,6 @@
 // Офлайн-режим: отдаём файлы из кэша сразу, а в фоне скачиваем свежую версию.
 // Обновление приложения появится при следующем запуске.
-const CACHE = 'smeta-v4';
+const CACHE = 'smeta-v5';
 const FILES = ['./', './index.html', './plan.js', './three.min.js', './manifest.json', './icon-192.png', './icon-512.png',
   './apple-touch-icon.png', './fonts/manrope-cyrillic.woff2', './fonts/manrope-latin.woff2', './fonts/manrope-latin-ext.woff2'];
 
