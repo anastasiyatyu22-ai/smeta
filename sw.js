@@ -1,6 +1,6 @@
 // Офлайн-режим. Все файлы одной версии скачиваются вместе и меняются вместе.
 // При каждом обновлении приложения нужно увеличить номер в CACHE.
-const CACHE = 'smeta-v8';
+const CACHE = 'smeta-v10';
 const FILES = ['./', './index.html', './plan.js', './three.min.js', './manifest.json', './icon-192.png', './icon-512.png',
   './apple-touch-icon.png', './fonts/manrope-cyrillic.woff2', './fonts/manrope-latin.woff2', './fonts/manrope-latin-ext.woff2'];
 

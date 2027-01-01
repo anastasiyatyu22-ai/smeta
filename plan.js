@@ -10,6 +10,8 @@ const fmt = x => r1(x).toLocaleString('ru-RU');
 
 // тип: [название, ширина, глубина, высота, от пола, плитку под ним не кладём, облицован, цвет]
 const TYPES = {
+  duct: ['Короб', 30, 30, 250, 0, 0, 1, '#e2d9c4'],
+  part: ['Перегородка', 10, 100, 250, 0, 0, 1, '#e2d9c4'],
   box: ['Инсталляция (короб)', 100, 20, 120, 0, 0, 1, '#e4e2dc'],
   wc: ['Унитаз подвесной', 36, 53, 34, 8, 0, 0, '#ffffff'],
   sink: ['Раковина с тумбой', 60, 45, 85, 0, 0, 0, '#765548'],
@@ -23,7 +25,59 @@ const TYPES = {
   own: ['Свой предмет', 50, 50, 50, 0, 0, 0, '#c9cfc6']
 };
 const FACES = { tray: ['top', 'front', 'left', 'right'], bath: ['front', 'left', 'right'] };
+const opName = q => q.win ? 'Окно' : 'Дверь';
 const FNAME = { top: 'верх', front: 'перед', left: 'левый бок', right: 'правый бок' };
+// Короба и перегородки: контур сверху ('plan') или сбоку ('prof'), вытянутый в объём
+const GEN = { duct: 1, part: 1 };
+const SHAPES = { rect: 'Прямоугольный', L: 'Угловой, Г-образный', cut: 'Со срезанным углом', tri: 'Треугольный', step: 'Со ступенькой', U: 'П-образный, с проходом', free: 'Своя форма по точкам' };
+const isProf = o => o.shape === 'step' || o.shape === 'U' || o.shape === 'free' && o.axis === 'prof';
+const profSide = o => o.w < o.d; // профиль виден с торца стены или спереди: по большей стороне
+function polyOf(o) {
+  const prof = isProf(o), W = prof && profSide(o) ? o.d : o.w, K = prof ? o.h : o.d, a = Math.max(1, Math.min(o.a ?? W / 2, W - 1)), b = Math.max(1, Math.min(o.b ?? K / 2, K - 1)), a2 = Math.min(a, W / 2 - .5); let P;
+  if (o.shape === 'L' || o.shape === 'step') P = [[0, 0], [W, 0], [W, K - b], [W - a, K - b], [W - a, K], [0, K]];
+  else if (o.shape === 'cut') P = [[0, 0], [W, 0], [W, K - b], [W - a, K], [0, K]];
+  else if (o.shape === 'tri') P = [[0, 0], [W, 0], [0, K]];
+  else if (o.shape === 'U') P = [[0, 0], [a2, 0], [a2, K - b], [W - a2, K - b], [W - a2, 0], [W, 0], [W, K], [0, K]];
+  else if (o.shape === 'free' && o.pts?.length > 2) P = o.pts.map(p => [...p]);
+  else P = [[0, 0], [W, 0], [W, K], [0, K]];
+  if (o.flip) P = P.map(([x, y]) => [W - x, y]);
+  if (area2(P) < 0) P.reverse(); return { P, prof, W, K };
+}
+const area2 = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+// Часть контура внутри прямоугольника
+function clipTo(P, x0, y0, x1, y1) {
+  for (const [k, v, g] of [[0, x0, 1], [0, x1, -1], [1, y0, 1], [1, y1, -1]]) {
+    const out = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], a = (p[k] - v) * g, b = (q[k] - v) * g; if (a >= 0) out.push(p); if (a * b < 0) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); } }); P = out; if (!P.length) break;
+  } return P;
+}
+// Контур, нарезанный на прямоугольники (косые края мелкими ступенями)
+function rectsOf(P) {
+  const ys = [...new Set(P.map(p => p[1]))].sort((a, b) => a - b), out = [];
+  for (let i = 0; i + 1 < ys.length; i++) {
+    const cr = y => P.map((p, j) => [p, P[(j + 1) % P.length]]).filter(([p, q]) => (p[1] - y) * (q[1] - y) < 0).map(([p, q]) => p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1])).sort((a, b) => a - b);
+    const h = ys[i + 1] - ys[i]; if (h < .05) continue; const slant = P.some((p, j) => { const q = P[(j + 1) % P.length]; return Math.abs(p[0] - q[0]) > .01 && Math.abs(p[1] - q[1]) > .01 && Math.min(p[1], q[1]) < ys[i + 1] && Math.max(p[1], q[1]) > ys[i]; }), n = slant ? Math.ceil(h / 3) : 1;
+    for (let k = 0; k < n; k++) { const y = ys[i] + h * k / n, c = cr(y + h / n / 2); for (let j = 0; j + 1 < c.length; j += 2) out.push({ x: c[j], y, w: c[j + 1] - c[j], h: h / n }); }
+  } return out;
+}
+// Грани: углы TL, TR, BR в местных координатах [вдоль стены, вверх, от стены]
+function genFaces(o) {
+  const { P, prof, W, K } = polyOf(o), F = [], N = P.length, len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (!prof) {
+    P.forEach((A, i) => { const B = P[(i + 1) % N], w = len(A, B); if (w > .3) F.push({ TL: [B[0], o.h, B[1]], TR: [A[0], o.h, A[1]], BR: [A[0], 0, A[1]], w, h: o.h, up: true }); });
+    F.push({ TL: [0, o.h, 0], TR: [W, o.h, 0], BR: [W, o.h, K], w: W, h: K, up: false, mask: P, nm: 'верх' }, { TL: [0, 0, K], TR: [W, 0, K], BR: [W, 0, 0], w: W, h: K, up: false, mask: P.map(([x, y]) => [x, K - y]), nm: 'низ' });
+    return F;
+  }
+  const side = profSide(o), dz = side ? o.w : o.d, M = side ? ([u, y, z]) => [o.w - z, y, u] : p => p, add = (TL, TR, BR, w, h, up, mask) => w > .3 && h > .3 && F.push({ TL: M(TL), TR: M(TR), BR: M(BR), w, h, up, mask });
+  add([0, K, dz], [W, K, dz], [W, 0, dz], W, K, true, P); add([W, K, 0], [0, K, 0], [0, 0, 0], W, K, true, P.map(([x, y]) => [W - x, y]));
+  P.forEach((A, i) => {
+    const B = P[(i + 1) % N], l = len(A, B);
+    if (Math.abs(A[0] - B[0]) < .01) B[1] > A[1] ? add([A[0], B[1], dz], [A[0], B[1], 0], [A[0], A[1], 0], dz, l, true) : add([A[0], A[1], 0], [A[0], A[1], dz], [A[0], B[1], dz], dz, l, true);
+    else B[0] < A[0] ? add([...B, 0], [...A, 0], [...A, dz], l, dz, false) : add([...A, dz], [...B, dz], [...B, 0], l, dz, false);
+  });
+  return F;
+}
+const toRoom = (i, u, v, D) => [[u, v], [D.L - v, u], [D.L - u, D.W - v], [v, D.W - u]][i];
+const box2 = ps => { const x = Math.min(...ps.map(p => p[0])), y = Math.min(...ps.map(p => p[1])); return { x, y, w: Math.max(...ps.map(p => p[0])) - x, h: Math.max(...ps.map(p => p[1])) - y }; };
 const SURF = ['w0', 'w1', 'w2', 'w3'];
 const newLay = tile => ({ tile, rot: false, pat: 'grid', ox: 0, oy: 0, top: null });
 
@@ -68,7 +122,7 @@ function cutOut(list, h) {
 }
 
 // Раскладывает плитку по прямоугольнику rect с вырезами holes
-function lay(rect, holes, tile, l, thr) {
+function lay(rect, holes, tile, l, thr, mask) {
   const tw = l.rot ? tile.h : tile.w, th = l.rot ? tile.w : tile.h, j = tile.j / 10, px = tw + j, py = th + j;
   const res = { rect, tile, lay: l, tw, th, j, pieces: [], full: 0, area: 0, narrow: 0, edges: { l: Infinity, r: Infinity, b: Infinity, t: Infinity } };
   if (!(tw >= 1 && th >= 1) || rect.w <= 0 || rect.h <= 0) return res;
@@ -83,10 +137,11 @@ function lay(rect, holes, tile, l, thr) {
       let fr = [{ x: rect.x + a0, y: rect.y + c0, w: a1 - a0, h: c1 - c0 }];
       for (const h of hs) fr = cutOut(fr, h);
       if (!fr.length) continue;
+      let cl = null; if (mask) { cl = clipTo(mask, rect.x + a0, rect.y + c0, rect.x + a1, rect.y + c1); if (cl.length < 3 || Math.abs(area2(cl)) < .6) continue; const q = box2(cl); fr = [q]; }
       if (a0 <= j + EPS) E.l = Math.min(E.l, a1 - a0); if (a1 >= rect.w - j - EPS) E.r = Math.min(E.r, a1 - a0);
       if (c0 <= j + EPS) E.b = Math.min(E.b, c1 - c0); if (c1 >= rect.h - j - EPS) E.t = Math.min(E.t, c1 - c0);
       const bx = Math.min(...fr.map(f => f.x)), by = Math.min(...fr.map(f => f.y)), bw = Math.max(...fr.map(f => f.x + f.w)) - bx, bh = Math.max(...fr.map(f => f.y + f.h)) - by;
-      const ar = fr.reduce((s, f) => s + f.w * f.h, 0), full = ar > tw * th - .5 && bw > tw - .05 && bh > th - .05;
+      const ar = cl ? Math.abs(area2(cl)) : fr.reduce((s, f) => s + f.w * f.h, 0), full = ar > tw * th - .5 && bw > tw - .05 && bh > th - .05;
       const nar = bw < lx - .01 || bh < ly - .01;
       res.area += ar; if (full) res.full++; if (nar) res.narrow++;
       res.pieces.push({ cx: rect.x + x, cy: rect.y + y, fr, bx, by, bw, bh, full, nar });
@@ -213,20 +268,20 @@ function build(room, p) {
   const ok = D.L >= 30 && D.W >= 30 && D.H >= 30; if (!ok) return { ok, D, surfs: [], objs: [] };
   const objs = P.objects.map(o => { const b = aabb(o, D); return { o, b, t: touch(b, D) }; });
   const ops = [];
-  room.openings.forEach((o, i) => { const w = r1((o.w || 0) * 100), h = r1((o.h || 0) * 100), len = wallLen(D, o.wall); if (!w || !h) return; for (let k = 0; k < Math.min(20, o.n || 0); k++) { const x = Math.max(0, Math.min((o.x ?? (len - w) / 2) + k * (w + 10), len - w)); ops.push({ i, wall: o.wall, x, y: Math.min(o.y || 0, Math.max(0, D.H - h)), w, h, win: (o.y || 0) > 0 }); } });
+  room.openings.forEach((o, i) => { const w = r1((o.w || 0) * 100), h = r1((o.h || 0) * 100), len = wallLen(D, o.wall); if (!w || !h) return; for (let k = 0; k < Math.min(20, o.n || 0); k++) { const x = Math.max(0, Math.min((o.x ?? (len - w) / 2) + k * (w + 10), len - w)); ops.push({ i, k, id: 'p:' + i, wall: o.wall, x, y: Math.min(o.y || 0, Math.max(0, D.H - h)), w, h, win: (o.y || 0) > 0 }); } });
   const surfs = [], LS = lays(room, p, D);
   for (const id of ['floor', ...SURF]) {
     const wall = id !== 'floor', i = wall ? +id[1] : -1, w = wall ? wallLen(D, i) : D.L, h = wall ? D.H : D.W;
-    const op = ops.filter(o => o.wall === i), foot = objs.filter(x => x.o.cut && x.t[id]).map(x => x.t[id]);
+    const op = ops.filter(o => o.wall === i), foot = objs.filter(x => x.o.cut && x.t[id]).flatMap(x => GEN[x.o.type] ? genFoot(x, id, D) : [x.t[id]]);
     const zones = P.zones.filter(z => z.surf === id).map(z => { const x = Math.max(0, Math.min(z.x, w)), y = Math.max(0, Math.min(z.y, h)); return { z, r: { x, y, w: Math.max(0, Math.min(z.w, w - x)), h: Math.max(0, Math.min(z.h, h - y)) } }; });
     const holes = [...op, ...foot], l = LS.l[id], rect = { x: 0, y: 0, w, h: wall && l.top ? Math.min(h, l.top) : h };
-    const s = { id, name: wall ? 'Стена ' + (i + 1) : 'Пол', wall, w, h, ops: op, foot, objs: objs.filter(x => x.t[id]), regions: [], rect, holes: [...holes, ...zones.map(z => z.r)], match: LS.m[id], fixX: !!LS.m[id], sharedY: wall && P.sync };
+    const s = { id, name: wall ? 'Стена ' + (i + 1) : 'Пол', wall, w, h, ops: op, foot, objs: objs.filter(x => x.t[id]), regions: [], rect, holes: [...holes, ...zones.map(z => z.r)], match: LS.m[id], fixX: !!LS.m[id], sharedY: wall && P.sync, plan: wall ? null : ops };
     if (tiles[l.tile]) s.regions.push(lay(rect, s.holes, tiles[l.tile], l, thr));
     zones.forEach((z, n) => { if (!tiles[z.z.lay.tile]) return; const hz = [...holes, ...zones.slice(n + 1).map(q => q.r)], reg = lay(z.r, hz, tiles[z.z.lay.tile], z.z.lay, thr); reg.zone = z.z.id; s.regions.push(reg); surfs.push({ id: 'z:' + z.z.id, view: true, name: z.z.name, wall, w: z.r.w, h: z.r.h, dx: z.r.x, dy: z.r.y, ops: [], foot: [], objs: [], regions: [reg], rect: z.r, holes: hz }); });
     surfs.push(s);
   }
   for (const x of objs) {
-    const { o, b } = x, t = tiles[o.lay.tile]; x.faces = {}; if (!t) continue;
+    const { o, b } = x, t = tiles[o.lay.tile]; x.faces = {}; if (GEN[o.type]) { genSurfs(x, t, LS.l, tiles, P.sync, D, thr).forEach(s => surfs.push(s)); continue; } if (!t) continue;
     const len = wallLen(D, o.wall), skip = { left: b.u < .5, right: b.u + o.w > len - .5, top: b.y1 > D.H - .5 };
     const list = (FACES[o.type] || ['front', 'left', 'right', 'top']).filter(f => !skip[f]), main = o.type === 'tray' ? 'top' : 'front';
     const L = objLay(o, b, t, LS.l['w' + o.wall], P.sync), mr = { x: 0, y: 0, w: o.w, h: main === 'top' ? o.d : o.h }, fall = o.type === 'tray' ? fallOf(o) : null;
@@ -242,6 +297,35 @@ function build(room, p) {
   }
   const order = s => s.id === 'floor' ? 0 : s.id[0] === 'w' ? 1 : s.id[0] === 'o' ? 2 : 3;
   return { ok, D, surfs: surfs.sort((a, b) => order(a) - order(b)), objs, ops };
+}
+
+function genFoot(x, id, D) {
+  const { o, b } = x, { P, prof, W } = polyOf(o);
+  if (id === 'floor') { const R = prof ? rectsOf(P).filter(q => q.y < .01).map(q => profSide(o) ? { x: 0, y: q.x, w: o.w, h: q.w } : { x: q.x, y: 0, w: q.w, h: o.d }) : rectsOf(P); return R.map(q => box2([toRoom(o.wall, b.u + q.x, b.t + q.y, D), toRoom(o.wall, b.u + q.x + q.w, b.t + q.y + q.h, D)])); }
+  if (prof && !profSide(o) && id === 'w' + o.wall) return rectsOf(P).map(q => ({ x: b.u + q.x, y: b.y0 + q.y, w: q.w, h: q.h }));
+  return [x.t[id]];
+}
+function genSurfs(x, t, L, tiles, sync, D, thr) {
+  const { o, b } = x, ft = tiles[L.floor.tile], len = wallLen(D, o.wall), dep = o.wall % 2 ? D.L : D.W, pl = polyOf(o);
+  x.poly = (pl.prof ? [[0, 0], [o.w, 0], [o.w, o.d], [0, o.d]] : pl.P).map(([u, v]) => toRoom(o.wall, b.u + u, b.t + v, D));
+  // грани, прижатые к стенам, полу и потолку, не видны и не облицовываются
+  const on = (F, k, v, s) => [F.TL, F.TR, F.BR].every(p => s > 0 ? p[k] > v - .5 : p[k] < v + .5);
+  const F = genFaces(o).filter(f => !(on(f, 0, -b.u, -1) || on(f, 0, len - b.u, 1) || on(f, 2, -b.t, -1) || on(f, 2, dep - b.t, 1) || on(f, 1, -b.y0, -1) || on(f, 1, D.H - b.y0, 1)));
+  const main = F.reduce((a, f) => !a || (f.up ? 1e6 : 0) + f.w * f.h > (a.up ? 1e6 : 0) + a.w * a.h ? f : a, null), rows = sync && t && SURF.map(k => L[k]).find(q => q.tile === o.lay.tile && q.rot === o.lay.rot); let n = 1;
+  x.gen = F.map(f => {
+    const m = f === main, rect = { x: 0, y: 0, w: f.w, h: f.h }, low = Math.min(f.TL[1], f.BR[1]); let l = { ...o.lay }, fixX = false, fixY = false;
+    if (t) {
+      if (f.up && rows) { l.oy = rows.oy - b.y0 - low; fixY = true; }
+      if (f.up && sync && ft) { // вертикальные швы продолжают швы пола под гранью
+        const A = toRoom(o.wall, b.u + f.TL[0], b.t + f.TL[2], D), B = toRoom(o.wall, b.u + f.TR[0], b.t + f.TR[2], D), ax = Math.abs(A[1] - B[1]) < .05 ? 0 : Math.abs(A[0] - B[0]) < .05 ? 1 : -1;
+        if (ax >= 0) { const T = (ax ? seams(ft, L.floor, 'y', D.W) : seams(ft, L.floor, 'x', D.L, Math.max(.5, Math.min(D.W - .5, A[1])))).map(v => (v - A[ax]) * Math.sign(B[ax] - A[ax])).filter(v => v > .5 && v < f.w - .5); if (T.length) { l.ox = follow(T, t, l, f.w).ox; fixX = true; } }
+      }
+      if (!m) { const q = best(rect, [], t, l, thr, true); if (!fixX) l.ox = q.ox; if (!fixY) l.oy = q.oy; }
+    }
+    return { id: m ? 'o:' + o.id : 'f:' + o.id + ':' + n, gen: true, quad: f, mask: f.mask, bg: o.color, side: !m && Math.min(f.w, f.h) < 15, name: m ? o.name : `${o.name}, ${f.nm || 'грань ' + ++n}`, wall: f.up, w: f.w, h: f.h, ops: [], foot: [], objs: [], regions: t ? [lay(rect, [], t, l, thr, f.mask)] : [], rect, holes: [], fixX: fixX || !m, fixY: fixY || !m };
+  });
+  x.gen.forEach((s, i) => { if (s.id[0] === 'f') s.id = 'f:' + o.id + ':' + i; });
+  return x.gen;
 }
 
 // Раскладка предмета: у инсталляции шов всегда по центру, ряды продолжают ряды стены
@@ -285,10 +369,18 @@ function count(p, rooms) {
 const imgs = new Map(); let onImg = () => {};
 const pic = t => { if (!t.img) return null; let i = imgs.get(t.img); if (!i) { i = new Image(); i.onload = () => onImg(); i.src = t.img; imgs.set(t.img, i); } return i.complete && i.naturalWidth ? i : null; };
 const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f)))).join()})`; };
-function paint(c, s, k, o = {}) {
+function paintOp(c, h, x, y, k) {
+  const w = h.w * k, H = h.h * k, l = Math.max(1.5, 3 * k); c.fillStyle = h.win ? '#cfe6ee' : '#a47c55'; c.fillRect(x, y, w, H); c.strokeStyle = h.win ? '#fff' : '#6f5236'; c.lineWidth = l; c.strokeRect(x + l / 2, y + l / 2, w - l, H - l);
+  if (!h.win) { c.fillStyle = '#e9d9b8'; c.beginPath(); c.arc(x + w * .88, y + H * .52, Math.max(2, 2.5 * k), 0, 7); c.fill(); }
+}
+function paint(c, s, k, o) {
+  if (!s.mask) return paint0(c, s, k, o);
+  c.save(); c.beginPath(); s.mask.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x * k, (s.wall ? s.h - y : y) * k)); c.closePath(); c.clip(); paint0(c, s, k, o); c.restore();
+}
+function paint0(c, s, k, o = {}) {
   const dx = s.dx || 0, dy = s.dy || 0, X = x => (x - dx) * k, Y = (y, h) => s.wall ? (s.h - (y - dy) - h) * k : (y - dy) * k;
   const R = (r, col) => { c.fillStyle = col; c.fillRect(X(r.x), Y(r.y, r.h), r.w * k, r.h * k); };
-  c.fillStyle = '#cdc8bd'; c.fillRect(0, 0, s.w * k, s.h * k);
+  c.fillStyle = s.bg || '#cdc8bd'; c.fillRect(0, 0, s.w * k, s.h * k);
   const seam = Math.max(1.5, (o.seam || 0) * k); // тонкий шов рисуем чуть толще, иначе его не видно; расчёт это не меняет
   for (const g of s.regions) {
     const t = g.tile, e = Math.max(0, seam / k - g.j) / 2; R(g.rect, t.grout);
@@ -307,7 +399,7 @@ function paint(c, s, k, o = {}) {
     });
   }
   for (const h of s.foot) R(h, '#a9a498');
-  for (const h of s.ops) { R(h, h.win ? '#cfe6ee' : '#a47c55'); c.strokeStyle = h.win ? '#fff' : '#6f5236'; c.lineWidth = Math.max(1.5, 3 * k); c.strokeRect(X(h.x) + c.lineWidth / 2, Y(h.y, h.h) + c.lineWidth / 2, h.w * k - c.lineWidth, h.h * k - c.lineWidth); if (!h.win) { c.fillStyle = '#e9d9b8'; c.beginPath(); c.arc(X(h.x + h.w * .88), Y(h.y + h.h * .48, 0), Math.max(2, 2.5 * k), 0, 7); c.fill(); } }
+  if (!o.noOps) for (const h of s.ops) paintOp(c, h, X(h.x), Y(h.y, h.h), k);
   if (s.fall) {
     const F = s.fall, g = s.regions[0], q = F.q; c.lineCap = 'round';
     if (g) { c.strokeStyle = g.tile.grout; c.lineWidth = Math.max(seam, g.j * k) * 1.25; for (const a of F.lines) { c.beginPath(); c.moveTo(X(a[0]), Y(a[1], 0)); c.lineTo(X(a[2]), Y(a[3], 0)); c.stroke(); } }
@@ -337,14 +429,18 @@ function draw2d(cv, s, W, maxH, dpr, active, vw = { z: 1, x: 0, y: 0 }) {
   c.scale(dpr, dpr); c.fillStyle = '#f8efdc'; c.fillRect(0, 0, W, H);
   c.save(); c.translate(ox, oy); c.beginPath(); c.rect(0, 0, w, h); c.clip(); paint(c, s, k, { text: true });
   const boxes = [];
+  const mark = (q, on) => { c.strokeStyle = on ? '#a8492f' : '#3a4f3f'; c.lineWidth = on ? 3 : 2; c.strokeRect(q.x * k + 1, q.y * k + 1, q.w * k - 2, q.h * k - 2); };
+  if (!s.view) for (const q of s.ops) { const y = s.h - q.y - q.h, t = { id: q.id, op: q, x: q.x, y, w: q.w, h: q.h }; if (active === q.id) mark(t, true); c.font = '700 12px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 4; c.strokeStyle = '#fff'; c.fillStyle = '#2f221c'; const n = opName(q), a = (q.x + q.w / 2) * k, b = (y + q.h / 2) * k; if (q.w * k > 34) { c.strokeText(n, a, b); c.fillText(n, a, b); } boxes.push(t); }
   if (!s.view) for (const x of s.objs) {
     const r = x.t[s.id], y = s.wall ? s.h - r.y - r.h : r.y, on = active === x.o.id;
-    c.fillStyle = on ? 'rgba(168,73,47,.28)' : 'rgba(67,90,72,.2)'; c.fillRect(r.x * k, y * k, r.w * k, r.h * k);
-    c.strokeStyle = on ? '#a8492f' : '#3a4f3f'; c.lineWidth = 2; c.strokeRect(r.x * k + 1, y * k + 1, r.w * k - 2, r.h * k - 2);
+    c.fillStyle = on ? 'rgba(168,73,47,.28)' : 'rgba(67,90,72,.2)'; c.strokeStyle = on ? '#a8492f' : '#3a4f3f'; c.lineWidth = 2; c.beginPath();
+    if (s.id === 'floor' && x.poly) { x.poly.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); c.closePath(); } else c.rect(r.x * k + 1, y * k + 1, r.w * k - 2, r.h * k - 2); c.fill(); c.stroke();
     c.font = '700 12px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.beginPath(); c.rect(r.x * k, y * k, r.w * k, r.h * k); c.clip(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.fillStyle = '#3a4f3f'; const ls = x.o.name.split(' '), fs = Math.max(8, Math.min(12, 12 * (r.w * k - 6) / Math.max(...ls.map(l => c.measureText(l).width)), (r.h * k - 4) / ls.length)); c.font = `700 ${fs}px Manrope, sans-serif`;
     if (r.h * k >= 11) ls.forEach((l, n) => { const q = [(r.x + r.w / 2) * k, (y + r.h / 2) * k + (n - (ls.length - 1) / 2) * fs * 1.1]; c.strokeText(l, ...q); c.fillText(l, ...q); }); c.restore();
     boxes.push({ id: x.o.id, x: r.x, y, w: r.w, h: r.h });
   }
+  // На плане пола проёмы видны полосками вдоль стен
+  for (const q of s.plan || []) { const T = 8, t = { id: q.id, op: q, ...[{ x: q.x, y: 0, w: q.w, h: T }, { x: s.w - T, y: q.x, w: T, h: q.w }, { x: s.w - q.x - q.w, y: s.h - T, w: q.w, h: T }, { x: 0, y: s.h - q.x - q.w, w: T, h: q.w }][q.wall] }; c.fillStyle = q.win ? '#9fcbd9' : '#a47c55'; c.fillRect(t.x * k, t.y * k, t.w * k, t.h * k); mark(t, active === q.id); boxes.push(t); }
   if (s.fall) { const q = s.fall.q; boxes.push({ id: 'drain', ...q }); }
   c.restore(); c.strokeStyle = '#3a4f3f'; c.lineWidth = 1.5; c.strokeRect(ox, oy, w, h);
   c.fillStyle = '#2f221c'; c.font = '700 13px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -363,9 +459,10 @@ function view3d(T3, onPick, onMove) {
   const C0 = { th: Math.atan2(.52, .8), ph: 1.0 }, eye = { ...C0, R: 600, F: 600, c: new T3.Vector3() };
   scene.add(new T3.AmbientLight('#ffffff', 2.1)); const sun = new T3.DirectionalLight('#ffffff', 1.5); sun.position.set(.45, 1, .7); scene.add(sun);
   let root = null, key = '', D0 = null, fresh = true, B0 = null, act = null, walls = [], groups = {}; const el = r.domElement; el.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
+  const key1 = () => act && (act[1] === ':' ? act : 'o:' + act); // что сейчас выбрано
   const render = () => {
     // Предметы у стен, которые повёрнуты к нам спиной, делаем прозрачными, чтобы не закрывали плитку
-    if (root) for (const q of root.children) if (q.userData.wall) { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y), back = cam.position.clone().sub(q.position).dot(n) < 0; if (q.userData.back !== back) { q.userData.back = back; q.traverse(m => { const a = m.material; if (!a || m.userData.wall) return; a.userData.op ??= a.opacity; a.opacity = back ? m.userData.id === 'o:' + act ? .85 : .22 : a.userData.op; a.transparent = a.opacity < 1; a.depthWrite = !back; a.needsUpdate = true; }); } }
+    if (root) for (const q of root.children) if (q.userData.wall) { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y), back = cam.position.clone().sub(q.position).dot(n) < 0; if (q.userData.back !== back) { q.userData.back = back; q.traverse(m => { const a = m.material; if (!a || m.userData.wall) return; a.userData.op ??= a.opacity; a.opacity = back ? m.userData.id === key1() ? .85 : m.userData.op ? .4 : .22 : a.userData.op; a.transparent = a.opacity < 1; a.depthWrite = !back; a.needsUpdate = true; }); } }
     r.render(scene, cam);
   };
   const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -377,16 +474,24 @@ function view3d(T3, onPick, onMove) {
   const lam = (col, op) => new T3.MeshLambertMaterial({ color: col, transparent: op != null, opacity: op ?? 1 });
   const tex = s => {
     const k = Math.min(4, 1500 / Math.max(s.w, s.h)), c = document.createElement('canvas'); c.width = Math.max(8, Math.round(s.w * k)); c.height = Math.max(8, Math.round(s.h * k));
-    const x = c.getContext('2d'); paint(x, s, k, { seam: .8 });
+    const x = c.getContext('2d'); paint(x, s, k, { seam: .8, noOps: true });
     if (s.id[0] === 'w') { x.font = '800 ' + 13 * k + 'px Manrope, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(47,34,28,.5)'; x.fillText(s.id[1] * 1 + 1, s.w * k / 2, 17 * k); }
     const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t;
   };
   const plane = (s, sel) => { const m = new T3.Mesh(new T3.PlaneGeometry(s.w, s.h), new T3.MeshLambertMaterial({ map: tex(s) })); m.userData.id = s.id; if (sel === s.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(m.geometry), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.z = .4; m.add(e); } return m; };
+  // Плоская грань любого контура
+  function facet(s, id) {
+    const f = s.quad, pts = (s.mask || [[0, 0], [s.w, 0], [s.w, s.h], [0, s.h]]).map(([x, y]) => [x, s.wall ? s.h - y : y]), pos = [], uv = [];
+    for (const [x, y] of pts) { for (let i = 0; i < 3; i++) pos.push(f.TL[i] + (f.TR[i] - f.TL[i]) * x / s.w + (f.BR[i] - f.TR[i]) * y / s.h); uv.push(x / s.w, 1 - y / s.h); }
+    const idx = T3.ShapeUtils.triangulateShape(pts.map(([x, y]) => new T3.Vector2(x, -y)), []).flatMap(([a, b, c]) => { const [A, B, C] = [pts[a], pts[b], pts[c]]; return (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0 ? [a, b, c] : [a, c, b]; });
+    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new T3.Mesh(g, new T3.MeshLambertMaterial({ map: tex(s) })); m.userData.id = id; m.add(new T3.LineSegments(new T3.EdgesGeometry(g), new T3.LineBasicMaterial({ color: '#8a7a66' }))); return m;
+  }
   function furniture(x) {
     const { o } = x, G = new T3.Group(), { w, d, h } = o, id = 'o:' + o.id;
     const B = (bw, bh, bd, px, py, pz, m) => { const q = new T3.Mesh(new T3.BoxGeometry(bw, bh, bd), typeof m === 'string' ? lam(m) : m); q.position.set(px + bw / 2, py + bh / 2, pz + bd / 2); q.userData.id = id; G.add(q); return q; };
     const C = (rx, hh, rz, px, py, pz, col, ax) => { const q = new T3.Mesh(new T3.CylinderGeometry(1, 1, 1, 40), lam(col)); q.scale.set(rx, hh, rz); if (ax) { q.rotation.x = Math.PI / 2; q.scale.set(rx, hh, rz); } q.position.set(px, py, pz); q.userData.id = id; G.add(q); };
-    const col = o.color;
+    const col = o.color; if (x.gen) return G;
     if (o.type === 'bath') { const t = Math.min(6, w / 5, d / 5); B(w, h * .35, d, 0, 0, 0, col); for (const a of [[w, t, 0, 0], [w, t, 0, d - t]]) B(a[0], h * .65, a[1], a[2], h * .35, a[3], col); for (const p of [0, w - t]) B(t, h * .65, d - t * 2, p, h * .35, t, col); B(w - t * 2, .5, d - t * 2, t, h * .35, t, '#dbe6e8'); }
     else if (o.type === 'wc') { C(w / 2, h * .92, d * .42, w / 2, h * .46, d * .56, col); B(w * .8, h * .92, d * .4, w * .1, 0, 0, col); C(w * .47, 2, d * .4, w / 2, h - 1, d * .56, '#eef1ef'); }
     else if (o.type === 'sink') { B(w * .96, h - 14, d * .94, w * .02, 0, 0, col); B(w, 12, d, 0, h - 14, 0, '#ffffff'); C(w * .36, .6, d * .32, w / 2, h - 1.8, d * .55, '#cfdadc'); B(3, 16, 3, w / 2 - 1.5, h - 2, 3, '#8d979b'); B(3, 2.4, 14, w / 2 - 1.5, h + 11.6, 3, '#8d979b'); }
@@ -402,8 +507,14 @@ function view3d(T3, onPick, onMove) {
     root = new T3.Group(); const { L, W, H } = b.D, by = Object.fromEntries(b.surfs.map(s => [s.id, s]));
     const f = plane(by.floor, sel); f.rotation.x = -Math.PI / 2; f.position.set(L / 2, 0, W / 2); root.add(f);
     const wall = [[0, 0, 0], [L, 0, -Math.PI / 2], [L, W, Math.PI], [0, W, Math.PI / 2]].map(([x, z, a], i) => { const q = new T3.Group(); q.position.set(x, 0, z); q.rotation.y = a; q.userData.wall = true; const m = plane(by['w' + i], sel); m.userData.wall = true; m.children.forEach(e => e.userData.wall = true); m.position.set(m.geometry.parameters.width / 2, H / 2, 0); q.add(m); root.add(q); return q; }); walls = wall;
+    for (const q of b.ops) {
+      const k = Math.min(4, 700 / Math.max(q.w, q.h)), cv = document.createElement('canvas'); cv.width = Math.max(4, Math.round(q.w * k)); cv.height = Math.max(4, Math.round(q.h * k)); paintOp(cv.getContext('2d'), q, 0, 0, k);
+      const t = new T3.CanvasTexture(cv); t.colorSpace = T3.SRGBColorSpace; const m = new T3.Mesh(new T3.PlaneGeometry(q.w, q.h), new T3.MeshLambertMaterial({ map: t, side: 2 })); m.userData.id = q.id; m.userData.op = q; m.position.set(q.x + q.w / 2, q.y + q.h / 2, .3);
+      if (act === q.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(m.geometry), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.z = .5; e.userData.wall = true; m.add(e); }
+      wall[q.wall].add(m);
+    }
     for (const x of b.objs) {
-      const o = x.o, q = furniture(x); q.position.set(x.b.u, x.b.y0, x.b.t);
+      const o = x.o, q = furniture(x); q.position.set(x.b.u, x.b.y0, x.b.t); for (const s of x.gen || []) q.add(facet(s, 'o:' + o.id));
       for (const [n, s] of Object.entries(x.faces)) { const m = plane(s, sel); m.userData.id = 'o:' + o.id; const e = .15; if (n === 'front') m.position.set(o.w / 2, o.h / 2, o.d + e); if (n === 'top' && s.fall) { const D = Math.min(s.fall.drop, Math.max(0, o.h - .5)), ge = new T3.PlaneGeometry(o.w, o.d, 48, 48), a = ge.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, -D * s.fall.at(a.getX(i) + o.w / 2, o.d / 2 - a.getY(i))); ge.computeVertexNormals(); m.geometry.dispose(); m.geometry = ge; } if (n === 'top') { m.rotation.x = -Math.PI / 2; m.position.set(o.w / 2, o.h + e, o.d / 2); } if (n === 'left') { m.rotation.y = -Math.PI / 2; m.position.set(-e, o.h / 2, o.d / 2); } if (n === 'right') { m.rotation.y = Math.PI / 2; m.position.set(o.w + e, o.h / 2, o.d / 2); } q.add(m); }
       if (act === o.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(o.w + 1, o.h + 1, o.d + 1)), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.set(o.w / 2, o.h / 2, o.d / 2); e.userData.wall = true; q.add(e); }
       groups[o.id] = q; wall[o.wall].add(q);
@@ -427,11 +538,11 @@ function view3d(T3, onPick, onMove) {
   /* Жесты. Один палец на предмете двигает его, мимо предмета крутит комнату, два пальца меняют масштаб и сдвигают вид */
   const rc = new T3.Raycaster(), aim = e => { const q = el.getBoundingClientRect(); rc.setFromCamera(new T3.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam); };
   const backOf = o => { while (o) { if (o.userData.back !== undefined && o.userData.wall) return o.userData.back; o = o.parent; } return false; };
-  const pick = e => { aim(e); const h = rc.intersectObject(root, true).filter(h => h.object.userData.id), isO = x => x.object.userData.id[0] === 'o', mine = act && h.find(x => x.object.userData.id === 'o:' + act), solid = h.find(x => !isO(x) || !backOf(x.object.parent)), ghost = h.find(isO); if (mine && backOf(mine.object.parent)) return { h: mine }; if (solid && isO(solid)) return { h: solid }; return ghost ? { h: ghost, ghost: true } : { h: solid }; };
+  const pick = e => { aim(e); const h = rc.intersectObject(root, true).filter(h => h.object.userData.id), isO = x => 'op'.includes(x.object.userData.id[0]), mine = act && h.find(x => x.object.userData.id === key1()), solid = h.find(x => !isO(x) || !backOf(x.object.parent)), ghost = h.find(isO); if (mine && backOf(mine.object.parent)) return { h: mine }; if (solid && isO(solid)) return { h: solid }; return ghost ? { h: ghost, ghost: true } : { h: solid }; };
   const planeHit = (n, p) => { const d = rc.ray.direction.dot(n); if (Math.abs(d) < 1e-4) return null; const t = p.clone().sub(rc.ray.origin).dot(n) / d; return t > 0 ? rc.ray.origin.clone().addScaledVector(rc.ray.direction, t) : null; };
   const toWall = (v, i, D) => i === 0 ? [v.x, v.z] : i === 1 ? [v.z, D.L - v.x] : i === 2 ? [D.L - v.x, D.W - v.z] : [D.W - v.z, v.x];
   const snap = (v, mx) => { mx = Math.max(0, mx); v = clampN(v, 0, mx); return v < 4 ? 0 : v > mx - 4 ? r1(mx) : Math.round(v); };
-  const place = o => { const b = aabb(o, B0.D), q = groups[o.id]; if (!q) return; walls[o.wall].add(q); q.position.set(b.u, b.y0, b.t); walls.forEach(w => w.userData.back = undefined); render(); };
+  const place = o => { if (o.mesh) { walls[o.wall].add(o.mesh); o.mesh.position.set(o.off + o.w / 2, o.elev + o.h / 2, .3); walls.forEach(w => w.userData.back = undefined); return render(); } const b = aabb(o, B0.D), q = groups[o.id]; if (!q) return; walls[o.wall].add(q); q.position.set(b.u, b.y0, b.t); walls.forEach(w => w.userData.back = undefined); render(); };
   const pts = new Map(); let st = null; // st: что делает текущий жест
   const two = () => { const [a, b] = [...pts.values()]; return { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
   function undo() { if (st?.kind === 'obj' && st.mv) { Object.assign(st.o, st.was); place(st.o); } }
@@ -442,7 +553,8 @@ function view3d(T3, onPick, onMove) {
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { el.setPointerCapture(e.pointerId); } catch { /* палец уже поднят */ }
     if (pts.size === 2) { undo(); st = { kind: 'zoom', p: two() }; return; } if (pts.size > 2 || !root) return;
     const q = pick(e), h = q.h; st = { kind: 'turn', x: e.clientX, y: e.clientY, mv: false, hit: h?.object.userData.id };
-    if (e.button === 2 || !h || q.ghost || h.object.userData.id[0] !== 'o') return;
+    if (e.button === 2 || !h || q.ghost || !'op'.includes(h.object.userData.id[0])) return;
+    if (h.object.userData.op) { const p = h.object.userData.op, o = { id: p.id, mesh: h.object, op: p, wall: p.wall, off: p.x, elev: p.y, w: p.w, h: p.h }; Object.assign(st, { kind: 'obj', o, was: { wall: o.wall, off: o.off, elev: o.elev }, hang: true, dy: o.elev - h.point.y, du: o.off - toWall(h.point, o.wall, B0.D)[0] }); return; }
     const x = B0.objs.find(k => 'o:' + k.o.id === h.object.userData.id); if (!x) return; const b = x.b, o = x.o;
     Object.assign(st, { kind: 'obj', o, was: { wall: o.wall, off: o.off, dist: o.dist, elev: o.elev }, hang: o.elev > 25, py: h.point.y, dx: (b.x0 + b.x1) / 2 - h.point.x, dz: (b.z0 + b.z1) / 2 - h.point.z, dy: b.y0 - h.point.y, du: b.u - toWall(h.point, o.wall, B0.D)[0] });
   });
@@ -457,7 +569,7 @@ function view3d(T3, onPick, onMove) {
     if (!st.mv) { st.mv = true; act = st.o.id; } aim(e); const D = B0.D, o = st.o;
     if (st.hang) { // висит на стене: ведём по той стене, на которую показывает палец
       let bw = -1, bp = null, bd = Infinity; walls.forEach((q, i) => { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y); if (cam.position.clone().sub(q.position).dot(n) < 0 && i !== o.wall) return; const a = planeHit(n, q.position); if (!a) return; const [u] = toWall(a, i, D), len = wallLen(D, i), out = Math.max(0, -u, u - len) + Math.max(0, -a.y, a.y - D.H) + (i === o.wall ? 0 : 4); if (out < bd) { bd = out; bw = i; bp = a; } });
-      if (bw < 0) return; if (bw !== o.wall) st.du = -o.w / 2; o.wall = bw; o.off = snap(toWall(bp, bw, D)[0] + st.du, wallLen(D, bw) - o.w); o.elev = snap(bp.y + st.dy, D.H - o.h);
+      if (bw < 0) return; if (bw !== o.wall) st.du = -o.w / 2; o.wall = bw; o.off = snap(toWall(bp, bw, D)[0] + st.du, wallLen(D, bw) - o.w); if (!o.op || o.op.win) o.elev = o.op ? Math.max(1, snap(bp.y + st.dy, D.H - o.h)) : snap(bp.y + st.dy, D.H - o.h);
     } else {
       const a = planeHit(new T3.Vector3(0, 1, 0), new T3.Vector3(0, st.py, 0)); if (!a) return; const c = { x: a.x + st.dx, z: a.z + st.dz }, gap = i => toWall(c, i, D)[1]; let w = o.wall; for (let i = 0; i < 4; i++) if (gap(i) < gap(w) - 12 && gap(i) < o.d / 2 + 12) w = i;
       const [u, v] = toWall(c, w, D); o.wall = w; o.off = snap(u - o.w / 2, wallLen(D, w) - o.w); o.dist = snap(v - o.d / 2, (w % 2 ? D.L : D.W) - o.d);
@@ -466,11 +578,11 @@ function view3d(T3, onPick, onMove) {
   });
   const end = e => {
     if (!pts.delete(e.pointerId)) return; const s = st; if (s?.kind === 'zoom') { if (!pts.size) st = null; return; } st = null; if (!s) return;
-    if (s.kind === 'obj' && s.mv) return V.onMove(s.o.id); if (!s.mv && e.type === 'pointerup' && s.hit) V.onPick(s.hit);
+    if (s.kind === 'obj' && s.mv) return V.onMove(s.o.id, s.o); if (!s.mv && e.type === 'pointerup' && s.hit) V.onPick(s.hit);
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clampN(e.deltaY, -60, 60) * .004)); }, { passive: false });
   return V = { el, update, size, render, onPick, onMove, reset, zoom, cam, get groups() { return groups; } };
 }
-g.Plan = { TYPES, SURF, newLay, dims, aabb, wallLen, lay, best, fitAll, fitSurf, drainOf, fallOf, seams, floorSeams, align, build, count, pack, paint, draw2d, view3d, fmt, r1, setOnImg: f => onImg = f };
+g.Plan = { TYPES, SURF, newLay, dims, aabb, wallLen, lay, best, fitAll, fitSurf, drainOf, fallOf, opName, GEN, SHAPES, polyOf, isProf, profSide, genFaces, rectsOf, seams, floorSeams, align, build, count, pack, paint, draw2d, view3d, fmt, r1, setOnImg: f => onImg = f };
 })(typeof window === 'undefined' ? globalThis : window);
