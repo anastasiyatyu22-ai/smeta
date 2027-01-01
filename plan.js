@@ -12,7 +12,7 @@ const fmt = x => r1(x).toLocaleString('ru-RU');
 const TYPES = {
   box: ['Инсталляция (короб)', 100, 20, 120, 0, 0, 1, '#e4e2dc'],
   wc: ['Унитаз подвесной', 36, 53, 34, 8, 0, 0, '#ffffff'],
-  sink: ['Раковина с тумбой', 60, 45, 85, 0, 0, 0, '#b58a5e'],
+  sink: ['Раковина с тумбой', 60, 45, 85, 0, 0, 0, '#765548'],
   tray: ['Душевой поддон', 90, 90, 12, 0, 0, 1, '#ffffff'],
   bath: ['Ванна', 170, 70, 58, 0, 0, 0, '#ffffff'],
   mirror: ['Зеркало', 60, 3, 80, 110, 0, 0, '#bfd9e2'],
@@ -303,7 +303,7 @@ function paint(c, s, k, o = {}) {
         c.translate(X(p.cx) + g.tw * k / 2, Y(p.cy, g.th) + g.th * k / 2); if (g.lay.rot) c.rotate(Math.PI / 2);
         c.drawImage(im, -t.w * k / 2, -t.h * k / 2, t.w * k, t.h * k); c.restore();
       } else for (const f of p.fr) R(f, col);
-      if (p.nar) for (const f of p.fr) R(f, 'rgba(255,90,20,.62)');
+      if (p.nar) for (const f of p.fr) R(f, 'rgba(176,66,36,.68)');
     });
   }
   for (const h of s.foot) R(h, '#a9a498');
@@ -315,7 +315,7 @@ function paint(c, s, k, o = {}) {
     const long = q.w >= q.h, n = Math.max(3, Math.round(Math.max(q.w, q.h) / 2.5)); c.strokeStyle = '#2f3739'; c.lineWidth = Math.max(1, .35 * k); for (let i = 1; i < n; i++) { c.beginPath(); if (long) { c.moveTo(X(q.x + q.w * i / n), Y(q.y + q.h * .2, 0)); c.lineTo(X(q.x + q.w * i / n), Y(q.y + q.h * .8, 0)); } else { c.moveTo(X(q.x + q.w * .2), Y(q.y + q.h * i / n, 0)); c.lineTo(X(q.x + q.w * .8), Y(q.y + q.h * i / n, 0)); } c.stroke(); }
     if (o.text) for (const e of F.env ? ['back', 'front', 'left', 'right'] : [F.opp]) { // стрелки: куда течёт вода
       const gp = F.gaps[e]; if (gp * k < 34) continue; const mx = q.x + q.w / 2, my = q.y + q.h / 2, v = { back: [mx, gp * .3, mx, gp * .8], front: [mx, s.h - gp * .3, mx, s.h - gp * .8], left: [gp * .3, my, gp * .8, my], right: [s.w - gp * .3, my, s.w - gp * .8, my] }[e], [x1, y1, x2, y2] = v.map(n => n * k), an = Math.atan2(y2 - y1, x2 - x1);
-      for (const [col, lw] of [['#fff', 6], ['#17683f', 3]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); for (const d of [2.5, -2.5]) { c.moveTo(x2, y2); c.lineTo(x2 + 9 * Math.cos(an + d), y2 + 9 * Math.sin(an + d)); } c.stroke(); }
+      for (const [col, lw] of [['#fff', 6], ['#4a674f', 3]]) { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); for (const d of [2.5, -2.5]) { c.moveTo(x2, y2); c.lineTo(x2 + 9 * Math.cos(an + d), y2 + 9 * Math.sin(an + d)); } c.stroke(); }
     }
   }
   if (o.text) for (const g of s.regions) for (const p of g.pieces) {
@@ -325,7 +325,7 @@ function paint(c, s, k, o = {}) {
     c.font = '700 11px Manrope, sans-serif'; const m = c.measureText(tx).width + 4; let rot = false;
     if (m > w || h < 12) { if (m > h || w < 12) continue; rot = true; }
     c.save(); c.translate(X(f.x) + w / 2, Y(f.y, f.h) + h / 2); if (rot) c.rotate(-Math.PI / 2);
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = p.nar ? '#fff' : 'rgba(255,255,255,.85)'; c.strokeText(tx, 0, 0); c.fillStyle = p.nar ? '#8f2600' : '#10201a'; c.fillText(tx, 0, 0); c.restore();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = p.nar ? '#fff' : 'rgba(255,255,255,.85)'; c.strokeText(tx, 0, 0); c.fillStyle = p.nar ? '#8f2600' : '#2f221c'; c.fillText(tx, 0, 0); c.restore();
   }
 }
 // Развёртка с размерами. Возвращает масштаб и отступы для перетаскивания
@@ -334,20 +334,20 @@ function draw2d(cv, s, W, maxH, dpr, active, vw = { z: 1, x: 0, y: 0 }) {
   // при увеличении не даём схеме уехать за край
   const ox = hold((W - s.w * k0) / 2 + vw.x, w, W - pad * 2, (W - w) / 2), oy = hold(pad + vw.y, h, H - pad * 2, (H - h) / 2); vw.x = ox - (W - s.w * k0) / 2; vw.y = oy - pad;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; const c = cv.getContext('2d'); c.lineJoin = 'round';
-  c.scale(dpr, dpr); c.fillStyle = '#f3f5f0'; c.fillRect(0, 0, W, H);
+  c.scale(dpr, dpr); c.fillStyle = '#f8efdc'; c.fillRect(0, 0, W, H);
   c.save(); c.translate(ox, oy); c.beginPath(); c.rect(0, 0, w, h); c.clip(); paint(c, s, k, { text: true });
   const boxes = [];
   if (!s.view) for (const x of s.objs) {
     const r = x.t[s.id], y = s.wall ? s.h - r.y - r.h : r.y, on = active === x.o.id;
-    c.fillStyle = on ? 'rgba(255,106,36,.25)' : 'rgba(13,43,30,.16)'; c.fillRect(r.x * k, y * k, r.w * k, r.h * k);
-    c.strokeStyle = on ? '#ff6a24' : '#0d2b1e'; c.lineWidth = 2; c.strokeRect(r.x * k + 1, y * k + 1, r.w * k - 2, r.h * k - 2);
-    c.font = '700 12px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.beginPath(); c.rect(r.x * k, y * k, r.w * k, r.h * k); c.clip(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.fillStyle = '#0d2b1e'; const ls = x.o.name.split(' '), fs = Math.max(8, Math.min(12, 12 * (r.w * k - 6) / Math.max(...ls.map(l => c.measureText(l).width)), (r.h * k - 4) / ls.length)); c.font = `700 ${fs}px Manrope, sans-serif`;
+    c.fillStyle = on ? 'rgba(168,73,47,.28)' : 'rgba(67,90,72,.2)'; c.fillRect(r.x * k, y * k, r.w * k, r.h * k);
+    c.strokeStyle = on ? '#a8492f' : '#3a4f3f'; c.lineWidth = 2; c.strokeRect(r.x * k + 1, y * k + 1, r.w * k - 2, r.h * k - 2);
+    c.font = '700 12px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.save(); c.beginPath(); c.rect(r.x * k, y * k, r.w * k, r.h * k); c.clip(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.fillStyle = '#3a4f3f'; const ls = x.o.name.split(' '), fs = Math.max(8, Math.min(12, 12 * (r.w * k - 6) / Math.max(...ls.map(l => c.measureText(l).width)), (r.h * k - 4) / ls.length)); c.font = `700 ${fs}px Manrope, sans-serif`;
     if (r.h * k >= 11) ls.forEach((l, n) => { const q = [(r.x + r.w / 2) * k, (y + r.h / 2) * k + (n - (ls.length - 1) / 2) * fs * 1.1]; c.strokeText(l, ...q); c.fillText(l, ...q); }); c.restore();
     boxes.push({ id: x.o.id, x: r.x, y, w: r.w, h: r.h });
   }
   if (s.fall) { const q = s.fall.q; boxes.push({ id: 'drain', ...q }); }
-  c.restore(); c.strokeStyle = '#0d2b1e'; c.lineWidth = 1.5; c.strokeRect(ox, oy, w, h);
-  c.fillStyle = '#10201a'; c.font = '700 13px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.restore(); c.strokeStyle = '#3a4f3f'; c.lineWidth = 1.5; c.strokeRect(ox, oy, w, h);
+  c.fillStyle = '#2f221c'; c.font = '700 13px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const side = (t, b, l, r) => { c.fillText(t, ox + w / 2, oy - pad / 2); c.fillText(b, ox + w / 2, oy + pad / 2 + h); for (const [x, q] of [[l, ox - 13], [r, ox + w + 13]]) { c.save(); c.translate(q, oy + h / 2); c.rotate(-Math.PI / 2); c.fillText(x, 0, 0); c.restore(); } };
   s.id === 'floor' ? side(`Стена 1, ${fmt(s.w)} см`, 'Стена 3', 'Стена 4', `Стена 2, ${fmt(s.h)} см`) : s.fall ? side(`У стены, ${fmt(s.w)} см`, 'Со стороны входа', `${fmt(s.h)} см`, '') : side(`${fmt(s.w)} см`, '', `${fmt(s.h)} см`, '');
   return { k, ox, oy, boxes, W, H };
@@ -357,7 +357,7 @@ function draw2d(cv, s, W, maxH, dpr, active, vw = { z: 1, x: 0, y: 0 }) {
 let V = null;
 function view3d(T3, onPick, onMove) {
   if (V) { if (onPick) { V.onPick = onPick; V.onMove = onMove; } return V; }
-  const r = new T3.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setClearColor('#e3e8dd');
+  const r = new T3.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setClearColor('#ebe1c8');
   const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(48, 1, 5, 8000);
   // Камера: th и ph углы, R расстояние, F расстояние, при котором комната видна целиком
   const C0 = { th: Math.atan2(.52, .8), ph: 1.0 }, eye = { ...C0, R: 600, F: 600, c: new T3.Vector3() };
@@ -378,10 +378,10 @@ function view3d(T3, onPick, onMove) {
   const tex = s => {
     const k = Math.min(4, 1500 / Math.max(s.w, s.h)), c = document.createElement('canvas'); c.width = Math.max(8, Math.round(s.w * k)); c.height = Math.max(8, Math.round(s.h * k));
     const x = c.getContext('2d'); paint(x, s, k, { seam: .8 });
-    if (s.id[0] === 'w') { x.font = '800 ' + 13 * k + 'px Manrope, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(13,43,30,.5)'; x.fillText(s.id[1] * 1 + 1, s.w * k / 2, 17 * k); }
+    if (s.id[0] === 'w') { x.font = '800 ' + 13 * k + 'px Manrope, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(47,34,28,.5)'; x.fillText(s.id[1] * 1 + 1, s.w * k / 2, 17 * k); }
     const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; return t;
   };
-  const plane = (s, sel) => { const m = new T3.Mesh(new T3.PlaneGeometry(s.w, s.h), new T3.MeshLambertMaterial({ map: tex(s) })); m.userData.id = s.id; if (sel === s.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(m.geometry), new T3.LineBasicMaterial({ color: '#ff6a24' })); e.position.z = .4; m.add(e); } return m; };
+  const plane = (s, sel) => { const m = new T3.Mesh(new T3.PlaneGeometry(s.w, s.h), new T3.MeshLambertMaterial({ map: tex(s) })); m.userData.id = s.id; if (sel === s.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(m.geometry), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.z = .4; m.add(e); } return m; };
   function furniture(x) {
     const { o } = x, G = new T3.Group(), { w, d, h } = o, id = 'o:' + o.id;
     const B = (bw, bh, bd, px, py, pz, m) => { const q = new T3.Mesh(new T3.BoxGeometry(bw, bh, bd), typeof m === 'string' ? lam(m) : m); q.position.set(px + bw / 2, py + bh / 2, pz + bd / 2); q.userData.id = id; G.add(q); return q; };
@@ -405,7 +405,7 @@ function view3d(T3, onPick, onMove) {
     for (const x of b.objs) {
       const o = x.o, q = furniture(x); q.position.set(x.b.u, x.b.y0, x.b.t);
       for (const [n, s] of Object.entries(x.faces)) { const m = plane(s, sel); m.userData.id = 'o:' + o.id; const e = .15; if (n === 'front') m.position.set(o.w / 2, o.h / 2, o.d + e); if (n === 'top' && s.fall) { const D = Math.min(s.fall.drop, Math.max(0, o.h - .5)), ge = new T3.PlaneGeometry(o.w, o.d, 48, 48), a = ge.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, -D * s.fall.at(a.getX(i) + o.w / 2, o.d / 2 - a.getY(i))); ge.computeVertexNormals(); m.geometry.dispose(); m.geometry = ge; } if (n === 'top') { m.rotation.x = -Math.PI / 2; m.position.set(o.w / 2, o.h + e, o.d / 2); } if (n === 'left') { m.rotation.y = -Math.PI / 2; m.position.set(-e, o.h / 2, o.d / 2); } if (n === 'right') { m.rotation.y = Math.PI / 2; m.position.set(o.w + e, o.h / 2, o.d / 2); } q.add(m); }
-      if (act === o.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(o.w + 1, o.h + 1, o.d + 1)), new T3.LineBasicMaterial({ color: '#ff6a24' })); e.position.set(o.w / 2, o.h / 2, o.d / 2); e.userData.wall = true; q.add(e); }
+      if (act === o.id) { const e = new T3.LineSegments(new T3.EdgesGeometry(new T3.BoxGeometry(o.w + 1, o.h + 1, o.d + 1)), new T3.LineBasicMaterial({ color: '#a8492f' })); e.position.set(o.w / 2, o.h / 2, o.d / 2); e.userData.wall = true; q.add(e); }
       groups[o.id] = q; wall[o.wall].add(q);
     }
     scene.add(root);
