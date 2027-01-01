@@ -329,11 +329,13 @@ function paint(c, s, k, o = {}) {
   }
 }
 // Развёртка с размерами. Возвращает масштаб и отступы для перетаскивания
-function draw2d(cv, s, W, maxH, dpr, active) {
-  const pad = 26, k = Math.min((W - pad * 2) / s.w, (maxH - pad * 2) / s.h), w = s.w * k, h = s.h * k, ox = (W - w) / 2, H = Math.ceil(h + pad * 2);
+function draw2d(cv, s, W, maxH, dpr, active, vw = { z: 1, x: 0, y: 0 }) {
+  const pad = 26, k0 = Math.min((W - pad * 2) / s.w, (maxH - pad * 2) / s.h), H = Math.ceil(s.h * k0 + pad * 2), k = k0 * vw.z, w = s.w * k, h = s.h * k, hold = (v, size, box, base) => size <= box ? base : Math.max(box - size - pad, Math.min(pad, v));
+  // при увеличении не даём схеме уехать за край
+  const ox = hold((W - s.w * k0) / 2 + vw.x, w, W - pad * 2, (W - w) / 2), oy = hold(pad + vw.y, h, H - pad * 2, (H - h) / 2); vw.x = ox - (W - s.w * k0) / 2; vw.y = oy - pad;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; const c = cv.getContext('2d'); c.lineJoin = 'round';
   c.scale(dpr, dpr); c.fillStyle = '#f3f5f0'; c.fillRect(0, 0, W, H);
-  c.save(); c.translate(ox, pad); c.beginPath(); c.rect(0, 0, w, h); c.clip(); paint(c, s, k, { text: true });
+  c.save(); c.translate(ox, oy); c.beginPath(); c.rect(0, 0, w, h); c.clip(); paint(c, s, k, { text: true });
   const boxes = [];
   if (!s.view) for (const x of s.objs) {
     const r = x.t[s.id], y = s.wall ? s.h - r.y - r.h : r.y, on = active === x.o.id;
@@ -344,11 +346,11 @@ function draw2d(cv, s, W, maxH, dpr, active) {
     boxes.push({ id: x.o.id, x: r.x, y, w: r.w, h: r.h });
   }
   if (s.fall) { const q = s.fall.q; boxes.push({ id: 'drain', ...q }); }
-  c.restore(); c.strokeStyle = '#0d2b1e'; c.lineWidth = 1.5; c.strokeRect(ox, pad, w, h);
+  c.restore(); c.strokeStyle = '#0d2b1e'; c.lineWidth = 1.5; c.strokeRect(ox, oy, w, h);
   c.fillStyle = '#10201a'; c.font = '700 13px Manrope, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const side = (t, b, l, r) => { c.fillText(t, ox + w / 2, pad / 2); c.fillText(b, ox + w / 2, pad * 1.5 + h); for (const [x, q] of [[l, ox - 13], [r, ox + w + 13]]) { c.save(); c.translate(q, pad + h / 2); c.rotate(-Math.PI / 2); c.fillText(x, 0, 0); c.restore(); } };
+  const side = (t, b, l, r) => { c.fillText(t, ox + w / 2, oy - pad / 2); c.fillText(b, ox + w / 2, oy + pad / 2 + h); for (const [x, q] of [[l, ox - 13], [r, ox + w + 13]]) { c.save(); c.translate(q, oy + h / 2); c.rotate(-Math.PI / 2); c.fillText(x, 0, 0); c.restore(); } };
   s.id === 'floor' ? side(`Стена 1, ${fmt(s.w)} см`, 'Стена 3', 'Стена 4', `Стена 2, ${fmt(s.h)} см`) : s.fall ? side(`У стены, ${fmt(s.w)} см`, 'Со стороны входа', `${fmt(s.h)} см`, '') : side(`${fmt(s.w)} см`, '', `${fmt(s.h)} см`, '');
-  return { k, ox, oy: pad, boxes };
+  return { k, ox, oy, boxes, W, H };
 }
 
 /* ── 3D ── */
@@ -356,15 +358,22 @@ let V = null;
 function view3d(T3, onPick, onMove) {
   if (V) { if (onPick) { V.onPick = onPick; V.onMove = onMove; } return V; }
   const r = new T3.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setClearColor('#e3e8dd');
-  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(48, 1, 5, 8000), ctl = new T3.OrbitControls(cam, r.domElement);
-  ctl.enableDamping = false; ctl.maxPolarAngle = 1.5; ctl.minDistance = 40;
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(48, 1, 5, 8000);
+  // Камера: th и ph углы, R расстояние, F расстояние, при котором комната видна целиком
+  const C0 = { th: Math.atan2(.52, .8), ph: 1.0 }, eye = { ...C0, R: 600, F: 600, c: new T3.Vector3() };
   scene.add(new T3.AmbientLight('#ffffff', 2.1)); const sun = new T3.DirectionalLight('#ffffff', 1.5); sun.position.set(.45, 1, .7); scene.add(sun);
   let root = null, key = '', D0 = null, fresh = true, B0 = null, act = null, walls = [], groups = {}; const el = r.domElement; el.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
   const render = () => {
     // Предметы у стен, которые повёрнуты к нам спиной, делаем прозрачными, чтобы не закрывали плитку
-    if (root) for (const q of root.children) if (q.userData.wall) { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y), back = cam.position.clone().sub(q.position).dot(n) < 0; if (q.userData.back !== back) { q.userData.back = back; q.traverse(m => { const a = m.material; if (!a || m.userData.wall) return; a.userData.op ??= a.opacity; a.opacity = back ? .22 : a.userData.op; a.transparent = a.opacity < 1; a.depthWrite = !back; a.needsUpdate = true; }); } }
+    if (root) for (const q of root.children) if (q.userData.wall) { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y), back = cam.position.clone().sub(q.position).dot(n) < 0; if (q.userData.back !== back) { q.userData.back = back; q.traverse(m => { const a = m.material; if (!a || m.userData.wall) return; a.userData.op ??= a.opacity; a.opacity = back ? m.userData.id === 'o:' + act ? .85 : .22 : a.userData.op; a.transparent = a.opacity < 1; a.depthWrite = !back; a.needsUpdate = true; }); } }
     r.render(scene, cam);
-  }; ctl.addEventListener('change', render);
+  };
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  function look() {
+    eye.ph = clampN(eye.ph, .18, 1.52); eye.R = clampN(eye.R, eye.F * .22, eye.F * 1.8);
+    if (D0) { eye.c.x = clampN(eye.c.x, 0, D0.L); eye.c.y = clampN(eye.c.y, 0, D0.H); eye.c.z = clampN(eye.c.z, 0, D0.W); }
+    const q = Math.sin(eye.ph) * eye.R; cam.position.set(eye.c.x + q * Math.sin(eye.th), eye.c.y + Math.cos(eye.ph) * eye.R, eye.c.z + q * Math.cos(eye.th)); cam.lookAt(eye.c); cam.updateMatrixWorld(); render();
+  }
   const lam = (col, op) => new T3.MeshLambertMaterial({ color: col, transparent: op != null, opacity: op ?? 1 });
   const tex = s => {
     const k = Math.min(4, 1500 / Math.max(s.w, s.h)), c = document.createElement('canvas'); c.width = Math.max(8, Math.round(s.w * k)); c.height = Math.max(8, Math.round(s.h * k));
@@ -402,40 +411,66 @@ function view3d(T3, onPick, onMove) {
     scene.add(root);
     const nk = k2 + '|' + [L, W, H]; D0 = b.D; if (nk !== key) { key = nk; fresh = true; } render();
   }
-  // Отодвигает камеру ровно настолько, чтобы комната поместилась целиком
-  function reset(D) {
-    const c = new T3.Vector3(D.L / 2, D.H * .44, D.W / 2), dir = new T3.Vector3(.52, .62, .8).normalize(); ctl.target.copy(c); let lo = 20, hi = 6000;
+  // Расстояние, с которого комната помещается целиком под исходным углом
+  function fitR(D) {
+    const c = new T3.Vector3(D.L / 2, D.H * .44, D.W / 2), q = Math.sin(C0.ph), dir = new T3.Vector3(q * Math.sin(C0.th), Math.cos(C0.ph), q * Math.cos(C0.th)); let lo = 20, hi = 6000;
     for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; cam.position.copy(c).addScaledVector(dir, m); cam.lookAt(c); cam.updateMatrixWorld(); let fit = true; for (const x of [0, D.L]) for (const y of [0, D.H]) for (const z of [0, D.W]) { if (x && z && y) continue; const v = new T3.Vector3(x, y, z).project(cam); if (Math.abs(v.x) > .95 || Math.abs(v.y) > .95 || v.z > 1) fit = false; } fit ? hi = m : lo = m; }
-    ctl.update();
+    return hi;
   }
-  function size() { const p = el.parentNode; if (!p || !p.clientWidth) return; const a = p.clientWidth / p.clientHeight; if (Math.abs(a - cam.aspect) > .01) fresh = true; r.setSize(p.clientWidth, p.clientHeight, false); cam.aspect = a; cam.fov = 42; cam.updateProjectionMatrix(); if (fresh && D0) { fresh = false; reset(D0); } render(); }
-  /* Нажатие выбирает, выбранный предмет можно тащить */
+  function reset() { if (!D0) return; Object.assign(eye, C0); eye.F = eye.R = fitR(D0); eye.c.set(D0.L / 2, D0.H * .44, D0.W / 2); look(); }
+  function zoom(f) { eye.R *= f; look(); }
+  function size() {
+    const p = el.parentNode; if (!p || !p.clientWidth) return; const w = p.clientWidth, h = p.clientHeight;
+    if (w !== size.w || h !== size.h) { size.w = w; size.h = h; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = 42; cam.updateProjectionMatrix(); if (D0 && !fresh) { const f = fitR(D0); eye.R *= f / eye.F; eye.F = f; } } // размер окна сменился: ракурс сохраняем
+    if (fresh && D0) { fresh = false; reset(); } else look();
+  }
+  /* Жесты. Один палец на предмете двигает его, мимо предмета крутит комнату, два пальца меняют масштаб и сдвигают вид */
   const rc = new T3.Raycaster(), aim = e => { const q = el.getBoundingClientRect(); rc.setFromCamera(new T3.Vector2((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2), cam); };
   const backOf = o => { while (o) { if (o.userData.back !== undefined && o.userData.wall) return o.userData.back; o = o.parent; } return false; };
-  const pick = e => { aim(e); const h = rc.intersectObject(root, true).filter(h => h.object.userData.id), solid = h.find(x => x.object.userData.id[0] !== 'o' || !backOf(x.object.parent)), ghost = h.find(x => x.object.userData.id[0] === 'o'); return solid && solid.object.userData.id[0] === 'o' ? solid : ghost || solid; };
-  let dn = null, dg = null; const pts = new Set();
+  const pick = e => { aim(e); const h = rc.intersectObject(root, true).filter(h => h.object.userData.id), isO = x => x.object.userData.id[0] === 'o', mine = act && h.find(x => x.object.userData.id === 'o:' + act), solid = h.find(x => !isO(x) || !backOf(x.object.parent)), ghost = h.find(isO); if (mine && backOf(mine.object.parent)) return { h: mine }; if (solid && isO(solid)) return { h: solid }; return ghost ? { h: ghost, ghost: true } : { h: solid }; };
   const planeHit = (n, p) => { const d = rc.ray.direction.dot(n); if (Math.abs(d) < 1e-4) return null; const t = p.clone().sub(rc.ray.origin).dot(n) / d; return t > 0 ? rc.ray.origin.clone().addScaledVector(rc.ray.direction, t) : null; };
   const toWall = (v, i, D) => i === 0 ? [v.x, v.z] : i === 1 ? [v.z, D.L - v.x] : i === 2 ? [D.L - v.x, D.W - v.z] : [D.W - v.z, v.x];
-  const snap = (v, mx) => { mx = Math.max(0, mx); v = Math.max(0, Math.min(v, mx)); return v < 4 ? 0 : v > mx - 4 ? r1(mx) : Math.round(v); };
+  const snap = (v, mx) => { mx = Math.max(0, mx); v = clampN(v, 0, mx); return v < 4 ? 0 : v > mx - 4 ? r1(mx) : Math.round(v); };
+  const place = o => { const b = aabb(o, B0.D), q = groups[o.id]; if (!q) return; walls[o.wall].add(q); q.position.set(b.u, b.y0, b.t); walls.forEach(w => w.userData.back = undefined); render(); };
+  const pts = new Map(); let st = null; // st: что делает текущий жест
+  const two = () => { const [a, b] = [...pts.values()]; return { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  function undo() { if (st?.kind === 'obj' && st.mv) { Object.assign(st.o, st.was); place(st.o); } }
+  el.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  el.addEventListener('contextmenu', e => e.preventDefault());
   el.addEventListener('pointerdown', e => {
-    pts.add(e.pointerId); dn = [e.clientX, e.clientY]; if (pts.size > 1) { if (dg) { dg = null; ctl.enabled = true; } dn = null; return; }
-    if (!root || !act) return; const h = pick(e); if (!h || h.object.userData.id !== 'o:' + act) return;
-    const x = B0.objs.find(q => q.o.id === act); if (!x) return; const b = x.b; dg = { o: x.o, id: act, hang: x.o.elev > 25, y: h.point.y, dx: (b.x0 + b.x1) / 2 - h.point.x, dz: (b.z0 + b.z1) / 2 - h.point.z, dy: b.y0 - h.point.y, mv: false }; const u = toWall(h.point, x.o.wall, B0.D)[0]; dg.du = b.u - u; ctl.enabled = false; el.setPointerCapture(e.pointerId);
-  }, true);
+    if (e.isPrimary) pts.clear(); // новый жест: забываем пальцы, чей отрыв телефон не сообщил
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { el.setPointerCapture(e.pointerId); } catch { /* палец уже поднят */ }
+    if (pts.size === 2) { undo(); st = { kind: 'zoom', p: two() }; return; } if (pts.size > 2 || !root) return;
+    const q = pick(e), h = q.h; st = { kind: 'turn', x: e.clientX, y: e.clientY, mv: false, hit: h?.object.userData.id };
+    if (e.button === 2 || !h || q.ghost || h.object.userData.id[0] !== 'o') return;
+    const x = B0.objs.find(k => 'o:' + k.o.id === h.object.userData.id); if (!x) return; const b = x.b, o = x.o;
+    Object.assign(st, { kind: 'obj', o, was: { wall: o.wall, off: o.off, dist: o.dist, elev: o.elev }, hang: o.elev > 25, py: h.point.y, dx: (b.x0 + b.x1) / 2 - h.point.x, dz: (b.z0 + b.z1) / 2 - h.point.z, dy: b.y0 - h.point.y, du: b.u - toWall(h.point, o.wall, B0.D)[0] });
+  });
   el.addEventListener('pointermove', e => {
-    if (!dg || !dn) return; if (!dg.mv && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) < 6) return; dg.mv = true; aim(e); const D = B0.D, o = dg.o;
-    if (dg.hang) { // висит на стене: ведём по той стене, на которую показывает палец
-      let bw = -1, bp = null, bt = Infinity; walls.forEach((q, i) => { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y); if (cam.position.clone().sub(q.position).dot(n) < 0 && i !== o.wall) return; const p = planeHit(n, q.position); if (!p) return; const [u] = toWall(p, i, D), len = wallLen(D, i), out = Math.max(0, -u, u - len) + Math.max(0, -p.y, p.y - D.H) + (i === o.wall ? 0 : 4); if (out < bt) { bt = out; bw = i; bp = p; } });
-      if (bw < 0) return; if (bw !== o.wall) dg.du = -o.w / 2; o.wall = bw; o.off = snap(toWall(bp, bw, D)[0] + dg.du, wallLen(D, bw) - o.w); o.elev = snap(bp.y + dg.dy, D.H - o.h);
+    const p = pts.get(e.pointerId); if (!p || !st) return; const mx = e.clientX - p.x, my = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (st.kind === 'zoom') {
+      if (pts.size < 2) return; const n = two(), o = st.p, u = eye.R * .0021 * (420 / Math.max(200, el.clientHeight)); eye.R *= o.d / n.d;
+      const right = new T3.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), up = new T3.Vector3(0, 1, 0).applyQuaternion(cam.quaternion); eye.c.addScaledVector(right, -(n.x - o.x) * u).addScaledVector(up, (n.y - o.y) * u); st.p = n; return look();
+    }
+    if (!st.mv && Math.hypot(e.clientX - st.x, e.clientY - st.y) < 7) return;
+    if (st.kind === 'turn') { st.mv = true; eye.th -= mx * .0085; eye.ph -= my * .0085; return look(); }
+    if (!st.mv) { st.mv = true; act = st.o.id; } aim(e); const D = B0.D, o = st.o;
+    if (st.hang) { // висит на стене: ведём по той стене, на которую показывает палец
+      let bw = -1, bp = null, bd = Infinity; walls.forEach((q, i) => { const n = new T3.Vector3(0, 0, 1).applyAxisAngle(new T3.Vector3(0, 1, 0), q.rotation.y); if (cam.position.clone().sub(q.position).dot(n) < 0 && i !== o.wall) return; const a = planeHit(n, q.position); if (!a) return; const [u] = toWall(a, i, D), len = wallLen(D, i), out = Math.max(0, -u, u - len) + Math.max(0, -a.y, a.y - D.H) + (i === o.wall ? 0 : 4); if (out < bd) { bd = out; bw = i; bp = a; } });
+      if (bw < 0) return; if (bw !== o.wall) st.du = -o.w / 2; o.wall = bw; o.off = snap(toWall(bp, bw, D)[0] + st.du, wallLen(D, bw) - o.w); o.elev = snap(bp.y + st.dy, D.H - o.h);
     } else {
-      const p = planeHit(new T3.Vector3(0, 1, 0), new T3.Vector3(0, dg.y, 0)); if (!p) return; const c = { x: p.x + dg.dx, z: p.z + dg.dz }, gap = i => toWall(c, i, D)[1]; let w = o.wall; for (let i = 0; i < 4; i++) if (gap(i) < gap(w) - 12 && gap(i) < o.d / 2 + 12) w = i;
+      const a = planeHit(new T3.Vector3(0, 1, 0), new T3.Vector3(0, st.py, 0)); if (!a) return; const c = { x: a.x + st.dx, z: a.z + st.dz }, gap = i => toWall(c, i, D)[1]; let w = o.wall; for (let i = 0; i < 4; i++) if (gap(i) < gap(w) - 12 && gap(i) < o.d / 2 + 12) w = i;
       const [u, v] = toWall(c, w, D); o.wall = w; o.off = snap(u - o.w / 2, wallLen(D, w) - o.w); o.dist = snap(v - o.d / 2, (w % 2 ? D.L : D.W) - o.d);
     }
-    const b = aabb(o, D), q = groups[dg.id]; walls[o.wall].add(q); q.position.set(b.u, b.y0, b.t); walls.forEach(w => w.userData.back = undefined); render();
+    place(o);
   });
-  const end = e => { pts.delete(e.pointerId); const g = dg, d = dn; dg = null; dn = null; ctl.enabled = true; if (e.type === 'pointercancel') { if (g?.mv) V.onMove(g.id); return; } if (g?.mv) return V.onMove(g.id); if (!d || !root || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6) return; const h = pick(e); if (h) V.onPick(h.object.userData.id); };
+  const end = e => {
+    if (!pts.delete(e.pointerId)) return; const s = st; if (s?.kind === 'zoom') { if (!pts.size) st = null; return; } st = null; if (!s) return;
+    if (s.kind === 'obj' && s.mv) return V.onMove(s.o.id); if (!s.mv && e.type === 'pointerup' && s.hit) V.onPick(s.hit);
+  };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-  return V = { el, update, size, render, onPick, onMove, reset, cam, get groups() { return groups; } };
+  el.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(clampN(e.deltaY, -60, 60) * .004)); }, { passive: false });
+  return V = { el, update, size, render, onPick, onMove, reset, zoom, cam, get groups() { return groups; } };
 }
 g.Plan = { TYPES, SURF, newLay, dims, aabb, wallLen, lay, best, fitAll, fitSurf, drainOf, fallOf, seams, floorSeams, align, build, count, pack, paint, draw2d, view3d, fmt, r1, setOnImg: f => onImg = f };
 })(typeof window === 'undefined' ? globalThis : window);
